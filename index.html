@@ -173,26 +173,42 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   color:rgba(255,248,232,.85);
 }
 
-/* ================= 告白大字 + 录音按钮 ================= */
+/* ================= 电影式告白 + 录音按钮 ================= */
 #bigLove{position:fixed;inset:0;z-index:35;display:none;flex-direction:column;
-  align-items:center;justify-content:center;pointer-events:none;gap:36px;padding:0 24px;
-  transition:opacity .8s ease}
+  align-items:center;justify-content:center;pointer-events:none;gap:18px;padding:0 24px;
+  background:radial-gradient(ellipse at center,rgba(15,19,42,.18) 0%,rgba(2,4,12,.78) 100%);
+  backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+  transition:opacity .9s ease}
 #bigLove.on{display:flex;opacity:1}
 #bigLove.fade{opacity:0;pointer-events:none}
+.film-caption{max-width:min(88vw,680px);font:italic 500 clamp(19px,4.6vw,27px)/1.7 "Songti SC","KaiTi",serif;
+  color:rgba(255,246,224,.96);letter-spacing:.16em;text-align:center;
+  text-shadow:0 0 22px rgba(245,208,138,.48),0 2px 12px #000;
+  opacity:0;transform:translateY(16px);transition:opacity 1s ease,transform 1s ease}
+.film-caption.show{opacity:1;transform:translateY(0)}
+.film-subtitle{max-width:min(86vw,620px);font:12px/1.9 "PingFang SC","Songti SC",serif;
+  color:rgba(255,236,202,.68);letter-spacing:.14em;text-align:center;
+  opacity:0;transform:translateY(10px);transition:opacity 1s ease .12s,transform 1s ease .12s}
+.film-subtitle.show{opacity:1;transform:translateY(0)}
 .big-love-text{
   font:italic 700 clamp(32px,8.5vw,60px)/1.25 "Snell Roundhand","Songti SC","KaiTi",cursive;
   color:#fff8ea;letter-spacing:.05em;text-align:center;
   text-shadow:0 0 32px rgba(248,202,108,.9),0 0 60px rgba(255,107,157,.7),0 4px 16px #000;
-  animation:bigLovePulse 2.2s ease-in-out infinite;
-  transition:opacity .8s,transform .8s;
-  max-width:100%;
-}
-.big-love-text.fade{opacity:0;transform:scale(0.88)}
+  opacity:0;transform:scale(.82);max-width:100%;
+  transition:opacity 1.15s ease,transform 1.15s cubic-bezier(.2,1.2,.4,1)}
+.big-love-text.show{opacity:1;transform:scale(1);animation:bigLovePulse 2.2s ease-in-out 1.15s infinite}
+.big-love-text.fade{opacity:0;transform:scale(0.88);animation:none}
 @keyframes bigLovePulse{
   0%,100%{transform:scale(1);
     text-shadow:0 0 32px rgba(248,202,108,.9),0 0 60px rgba(255,107,157,.7),0 4px 16px #000}
   50%{transform:scale(1.04);
     text-shadow:0 0 44px rgba(248,202,108,1),0 0 80px rgba(255,107,157,.95),0 4px 16px #000}
+}
+#bigLove .film-caption.final-note{font-size:13px;letter-spacing:.12em;color:rgba(255,236,202,.78)}
+@media(max-width:680px){
+  #bigLove{gap:14px;padding:0 18px}
+  .film-caption{letter-spacing:.1em;line-height:1.6}
+  .film-subtitle{font-size:11px;letter-spacing:.08em}
 }
 #eggVoiceBtn{pointer-events:auto;opacity:0;transform:translateY(20px);
   padding:14px 30px;border-radius:99px;
@@ -295,8 +311,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 </div>
 
 <div id="bigLove">
+  <div class="film-caption" id="filmCaption">今晚的星光，都想为你停留</div>
+  <div class="film-subtitle" id="filmSubtitle">请收下这份，只为你准备的圣诞礼物。</div>
   <div class="big-love-text">✨ 昌心怡 · 我喜欢你 ✨</div>
-  <button id="eggVoiceBtn">🎧 点击听听看</button>
+  <button id="eggVoiceBtn">🎧 听听我想对你说的话</button>
 </div>
 
 <div id="pwdModal">
@@ -388,7 +406,7 @@ const G=(x,y,r,c,a,b)=>{const g=X.createRadialGradient(x,y,1,x,y,r);g.addColorSt
 const TH="#f5d08a|#020718|#0b2144|#040c1a|40,108,215|220,168,78|34,182,78|255,214,96|255,234,152|242,46,62;252,188,52;240,232,212\n#ffb3ce|#0a0518|#2b123c|#100718|175,68,185|242,148,172|228,82,142|255,198,218|255,224,196|248,232,240;255,112,156;196,118,255\n#8ae2ff|#020718|#0b2a4e|#040e1c|42,135,235|165,224,255|56,162,242|204,240,255|220,244,255|236,246,255;62,152,255;84,235,196\n#ffe29b|#060508|#23180c|#0a0704|195,138,52|248,215,132|204,148,48|255,234,150|255,244,192|255,222,132;238,162,48;248,242,226".split("\n").map(r=>{const a=r.split("|");a[9]=a[9].split(";");return a;});
 $("dk").innerHTML=["#f5c85b","#ff94b8","#6cd6ff","#ffe29b"].map((c,i)=>`<button class="b k" data-t=${i}><i style="background:${c};color:${c}"></i></button>`).join("")+["m:1:♥ 爱心","m:2:✦ 星河","m:3:❖ 拆礼盒","a:1:✧ 烟花","a:2:✺ 花灯","a:3:✎ 定制","a:4:♪ 音乐","a:5:📷 加照片","a:6:✕ 清空"].map(s=>{const[k,v,l]=s.split(":");return`<button class=b data-${k}=${v}>${l}</button>`;}).join("");
 const m0={tree:0,heart:1,galaxy:2,gift:3}[Q.get("mode")]||0,ln0=Q.get("lanterns")==="1"?1:0;
-const S={th:+Q.get("theme")||0,md:m0,to:Q.get("to")||"昌心怡",fr:Q.get("from")||"一直想见你的人",msg:Q.get("msg")||"愿这棵由星尘点亮的圣诞树，\n把冬夜所有的星光、烟花与温柔，\n都悄悄送到你身边。",ry:.35,rx:.14,vy:0,zm:1,dr:0,mv:0,lx:0,ly:0,lt:0,mc:[0,m0===1?1:0,m0===2?1:0,m0===3?1:0],ld:0,ldT:0,ln:ln0,lnC:ln0,mu:0,on:1,dbl:0};
+const S={th:+Q.get("theme")||0,md:m0,to:Q.get("to")||"昌赖皮",fr:Q.get("from")||"一直想见你的人",msg:Q.get("msg")||"愿这棵由星尘点亮的圣诞树，\n把冬夜所有的星光、烟花与温柔，\n都悄悄送到你身边。",ry:.35,rx:.14,vy:0,zm:1,dr:0,mv:0,lx:0,ly:0,lt:0,mc:[0,m0===1?1:0,m0===2?1:0,m0===3?1:0],ld:0,ldT:0,ln:ln0,lnC:ln0,mu:0,on:1,dbl:0};
 
 function updateMuteBtn(){
   const mb=document.getElementById("muteBtn");
@@ -833,19 +851,54 @@ const voiceState = {
 const eggVoiceBtn= document.getElementById("eggVoiceBtn");
 const bigLove    = document.getElementById("bigLove");
 const bigLoveTxt = bigLove.querySelector(".big-love-text");
+const filmCaption = document.getElementById("filmCaption");
+const filmSubtitle = document.getElementById("filmSubtitle");
 const pwdModal   = document.getElementById("pwdModal");
 const pwdInput   = document.getElementById("pwdInput");
+let filmTimers = [];
+let lovePreviousMode = 0;
+let filmSequenceId = 0;
+
+function clearFilmTimers(){
+  filmTimers.forEach(id=>clearTimeout(id));
+  filmTimers = [];
+}
+function scheduleFilm(ms, fn, sequenceId){
+  const id = setTimeout(()=>{
+    if(sequenceId === filmSequenceId) fn();
+  }, ms);
+  filmTimers.push(id);
+}
+function setFilmLine(main, sub){
+  filmCaption.classList.remove("show");
+  filmSubtitle.classList.remove("show");
+  setTimeout(()=>{
+    filmCaption.textContent = main;
+    filmSubtitle.textContent = sub;
+    filmCaption.classList.add("show");
+    filmSubtitle.classList.add("show");
+  }, 260);
+}
 
 function hideBigLove(){
+  clearFilmTimers();
+  filmSequenceId++;
   bigLove.classList.add("fade");
   setTimeout(()=>{
     bigLove.classList.remove("on");
     bigLove.classList.remove("fade");
+    filmCaption.classList.remove("show");
+    filmSubtitle.classList.remove("show");
+    filmCaption.classList.remove("final-note");
+    bigLoveTxt.classList.remove("show");
     bigLoveTxt.classList.remove("fade");
     eggVoiceBtn.classList.remove("show");
     eggVoiceBtn.classList.remove("playing");
     eggVoiceBtn.classList.remove("floating");
-    eggVoiceBtn.textContent = "🎧 点击听听看";
+    eggVoiceBtn.textContent = "🎧 听听我想对你说的话";
+    S.md = lovePreviousMode;
+    S.ldT = 0;
+    sy();
   }, 900);
 }
 
@@ -933,21 +986,59 @@ eggNo.addEventListener("click", ()=>{
 });
 
 function triggerBigLove(){
+  clearFilmTimers();
+  clearTimeout(bigLoveTimer);
+  filmSequenceId++;
+  const runId = filmSequenceId;
+  lovePreviousMode = S.md;
+
   bigLove.classList.add("on");
   bigLove.classList.remove("fade");
-  bigLoveTxt.classList.remove("fade");
+  filmCaption.classList.remove("show","final-note");
+  filmSubtitle.classList.remove("show");
+  bigLoveTxt.classList.remove("show","fade");
+  bigLoveTxt.textContent = `✨ ${S.to || "昌心怡"} · 我喜欢你 ✨`;
   eggVoiceBtn.classList.remove("show");
   eggVoiceBtn.classList.remove("playing");
   eggVoiceBtn.classList.remove("floating");
-  eggVoiceBtn.textContent = "🎧 点击听听看";
-  spawnHearts(80);
-  spawnHearts(60);
-  for(let i=0;i<3;i++) setTimeout(()=>sv(), i*300);
-  clearTimeout(bigLoveTimer);
-  bigLoveTimer = setTimeout(()=>{
-    bigLoveTxt.classList.add("fade");
+  eggVoiceBtn.textContent = "🎧 听听我想对你说的话";
+
+  // 第一幕：星河汇聚，画面先安静下来。
+  S.md = 2;
+  S.ldT = 0;
+  spreadTarget = 0;
+  cl();
+  sy();
+  setFilmLine("今晚的星光，都想为你停留", "请收下这份，只为你准备的圣诞礼物。 ");
+
+  // 第二幕：星尘慢慢汇聚成爱心。
+  scheduleFilm(2300, ()=>{
+    S.md = 1;
+    sy();
+    setFilmLine("如果把所有星光汇聚起来", "它们会变成一颗，想送给你的心。 ");
+  }, runId);
+
+  // 第三幕：爱心与烟花同时出现，制造电影高潮。
+  scheduleFilm(4700, ()=>{
+    spawnHearts(80);
+    sv();
+    setFilmLine("而我想说的话，其实一直都很简单", "谢谢你，出现在我的世界里。 ");
+  }, runId);
+  scheduleFilm(5350, ()=>sv(1), runId);
+  scheduleFilm(6100, ()=>{
+    filmCaption.classList.remove("show");
+    filmSubtitle.classList.remove("show");
+    bigLoveTxt.classList.add("show");
+    spawnHearts(45);
+    sv();
+  }, runId);
+
+  // 片尾：告白留在画面中央，再出现语音礼物入口。
+  scheduleFilm(8500, ()=>{
+    filmSubtitle.textContent = "如果你愿意，再听听我亲口说的话。";
+    filmSubtitle.classList.add("show");
     eggVoiceBtn.classList.add("show");
-  }, 3500);
+  }, runId);
 }
 
 eggVoiceBtn.addEventListener("click", async ()=>{
@@ -971,8 +1062,10 @@ function closePwdModal(){
   pwdModal.classList.remove("on");
 }
 document.getElementById("pwdCancel").addEventListener("click", ()=>{
+  // 取消密码验证：关闭密码框，并淡出整段电影告白，回到圣诞树主页。
   closePwdModal();
-  eggVoiceBtn.classList.add("floating");
+  pwdInput.value = "";
+  hideBigLove();
 });
 document.getElementById("pwdOk").addEventListener("click", ()=>{
   const v = pwdInput.value.trim();
