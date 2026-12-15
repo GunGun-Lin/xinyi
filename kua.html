@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>点我呀 ✨</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    height: 100%; overflow: hidden;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  body {
+    background: linear-gradient(135deg, #ffd1dc 0%, #ffe6f0 50%, #d4f0ff 100%);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+
+  /* 飘落的爱心/星星 */
+  .heart {
+    position: fixed; top: -10vh;
+    animation: fall linear infinite;
+    opacity: 0.7; pointer-events: none; user-select: none;
+  }
+  @keyframes fall {
+    from { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+    to   { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* 主卡片 */
+  .card {
+    position: relative; z-index: 10;
+    width: min(90vw, 420px);
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 28px;
+    padding: 42px 28px;
+    box-shadow: 0 20px 60px rgba(255,105,135,0.28);
+    text-align: center;
+  }
+
+  .gift {
+    font-size: 76px;
+    cursor: pointer;
+    display: inline-block;
+    animation: bounce 1.6s ease-in-out infinite;
+    transition: transform 0.15s;
+  }
+  .gift:active { transform: scale(0.88); }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50%      { transform: translateY(-12px) rotate(4deg); }
+  }
+
+  .hint {
+    margin-top: 18px;
+    color: #ff6b8a;
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+
+  #message {
+    font-size: 20px;
+    color: #e0407a;
+    line-height: 1.7;
+    font-weight: 600;
+    min-height: 68px;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  #message.show { opacity: 1; transform: scale(1); }
+
+  .counter {
+    margin-top: 18px;
+    font-size: 13px;
+    color: #b08898;
+  }
+
+  .btn {
+    margin-top: 24px;
+    padding: 13px 32px;
+    border: none; border-radius: 999px;
+    background: linear-gradient(135deg, #ff8fab, #ff5c8a);
+    color: #fff; font-size: 16px; font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(255,92,138,0.42);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn:active {
+    transform: scale(0.93);
+    box-shadow: 0 4px 10px rgba(255,92,138,0.3);
+  }
+</style>
+</head>
+<body>
+
+  <div class="card">
+    <div id="giftArea">
+      <div class="gift" id="gift">🎁</div>
+      <p class="hint">点一下，有惊喜</p>
+    </div>
+
+    <div id="msgArea" style="display:none">
+      <div id="message"></div>
+      <div class="counter" id="counter"></div>
+      <button class="btn" id="nextBtn">再来一次 ✨</button>
+    </div>
+  </div>
+
+<script>
+  /* ====== ① 在这里改成你想说的话，随意增删 ====== */
+ const messages = [
+  "你今天笑起来的样子，我偷偷记了很久 💗",
+  "世界这么大，能遇到你真好 🌍",
+  "你就像一颗糖，甜到心里去啦 🍬",
+  "别皱眉，你笑起来比什么都好看 😊",
+  "愿你今天所有的小愿望都成真 ✨",
+  "你是我见过最可爱的女孩子，没有之一 🌙",
+  "累了就休息一下，我一直都在 ☁️",
+  "你值得所有美好的东西 🌸",
+  "偷偷告诉你，你是我的幸运星 ⭐",
+  "希望每天都能看到你的好消息 📮",
+
+  "今天也要好好吃饭，别让我担心 🍚",
+  "降温了记得多穿一点，我想把温暖分你一半 🧣",
+  "忙完记得告诉我，我给你留一句晚安 🌙",
+  "不舒服就别硬撑，我会心疼的 🫶",
+  "喝水了吗？没喝的话现在去，我等你 ✅",
+
+  "你认真起来的样子，真的很让人心动 💓",
+  "你一笑，我这边天气都变好了 ☀️",
+  "你的可爱有点犯规，建议收敛一点 😌",
+  "你今天也很好看，明天大概会更好看 🌷",
+  "你不需要特意讨好谁，做自己就很迷人 🫧",
+
+  "不用急着变好，我陪你慢慢来 🌱",
+  "想说就说，不想说也没关系，我在 📞",
+  "你回头的时候，我大概率就在身后 👀",
+  "不开心可以分我一半，快乐也可以 🫂",
+  "无论今天怎样，晚上都有人跟你说晚安 🌛",
+
+  "愿你今天的烦恼都自动过期 🗑️",
+  "希望好运今天第一个找你报到 🍀",
+  "愿你想见的人、想做的事都顺利靠近你 🚀",
+  "今天也会是值得期待的一天，因为你值得 🌈",
+  "祝你今天被温柔对待，也被我惦记 💌",
+
+  "我怀疑你偷偷给今天加了糖，不然怎么这么甜 🍯",
+  "你再说一句可爱的话，我可要当真了 😏",
+  "别对我笑，我会误以为你也有点喜欢我 💘",
+  "今天的你，适合被夸一整天 🏆",
+  "我有个小秘密：看到你消息会开心很久 📱",
+
+  "早安，今天也要带着好心情出门 ☀️",
+  "晚安，愿你梦里都是轻松的事 🌙",
+  "天气再冷，看到你消息也会暖一点 🧤",
+  "记得吃早餐，空着肚子我会不放心 🥛",
+  "路上慢一点，安全比准时更重要 🚦",
+  "今天辛苦啦，回来记得放松一下 🛋️",
+  "别熬太晚，你的健康我也很在意 🕰️",
+  "如果今天有点难，就先把烦恼交给我 🫴",
+  "你不需要一直坚强，偶尔靠一下也没关系 🫂",
+  "我在这里，不是客套，是真的在 📍",
+
+  "你发的消息，我都会认真看 👀",
+  "你随口说的话，我也会放在心上 💭",
+  "和你聊天，时间总是过得特别快 ⏳",
+  "你一出现，我这边就安静不下来了 🫧",
+  "你的名字，看到就会让我心情变好 📛",
+
+  "你今天的努力，我都偷偷看见了 👏",
+  "你已经做得很好了，真的 🌟",
+  "慢一点也没关系，我在终点给你递水 🥤",
+  "你认真生活的样子，特别有光 ✨",
+  "你的小情绪也很可爱，不用藏起来 🌤️",
+
+  "你开心的时候，我比你还开心 🎈",
+  "你不开心的时候，我会想办法逗你笑 😄",
+  "你皱眉的样子，让我想替你解决麻烦 🛠️",
+  "你值得被偏爱，也值得被认真对待 💝",
+  "你很好，不需要靠别人的评价来证明 🪞",
+
+  "今天的风很温柔，像你说话的语气 🍃",
+  "看到好看的东西，第一反应是想分享给你 🎁",
+  "路过好吃的店，会想下次带你一起去 🍰",
+  "你喜欢的歌，我也会多听两遍 🎧",
+  "你推荐的电影，我会认真看完 🎬",
+
+  "你提到的愿望，我偷偷记下了 📝",
+  "希望你的努力都有回音 📣",
+  "希望你的等待都不被辜负 ⏰",
+  "希望你想去的地方都能到达 🧭",
+  "希望你想见的人都能如愿见到 🤝",
+
+  "愿你今天少一点疲惫，多一点轻松 🛁",
+  "愿你遇到的人都温柔，遇到的事都顺利 🍀",
+  "愿你的好心情比昨天多一点点 📈",
+  "愿你被世界温柔以待，也被我认真惦记 💌",
+  "愿你每天都有一个小确幸 🎐",
+
+  "今天也要相信，好事正在路上 🚚",
+  "你今天的运气，我帮你许愿加分 ✨",
+  "如果今天有惊喜，我希望第一个是你收到 🎉",
+  "你的开心，比什么好运都重要 🎊",
+  "想请你喝杯奶茶，甜度按你心情来 🧋",
+
+  "想给你带份小零食，让你忙里偷个甜 🍫",
+  "想陪你把无聊的时间变得有趣一点 🎲",
+  "想听你讲讲今天发生的小事 🗣️",
+  "你愿意分享日常，我就愿意一直听 👂",
+  "不用秒回，我知道你也有自己的事 📵",
+
+  "你忙你的，我会在你需要的时候出现 🕯️",
+  "你累的时候，可以不用找话题，我陪你安静一会儿 🤫",
+  "你难过的时候，不用解释，我先站你这边 🛡️",
+  "你犹豫的时候，我会认真听你说完 🪶",
+  "你决定的事，我大概率会支持你 ✅",
+
+  "你偶尔任性一点也没关系，我兜着 🫶",
+  "你偷偷可爱的时候，最犯规 🙈",
+  "你一认真，我就容易走神看你 🫠",
+  "你一笑，我就觉得今天没白过 🌞",
+  "你在我这里，永远有优先权 🥇",
+
+  "你不需要完美，你只要做你自己 🌱",
+  "你是我聊天列表里，最想点开的那一个 📲",
+  "你是我今天，以及很多天的小期待 🌠",
+  "认识你之后，普通的日子也有了点甜 🍬",
+  "以后也请多指教，我会一直在 💗"
+];
+
+  const gift     = document.getElementById('gift');
+  const giftArea = document.getElementById('giftArea');
+  const msgArea  = document.getElementById('msgArea');
+  const messageEl= document.getElementById('message');
+  const counterEl= document.getElementById('counter');
+  const nextBtn  = document.getElementById('nextBtn');
+
+  let count = 0;
+  let used  = [];
+
+  /* 随机取一句，尽量不重复 */
+  function pick() {
+    if (used.length >= messages.length) used = [];
+    let i;
+    do { i = Math.floor(Math.random() * messages.length); }
+    while (used.includes(i));
+    used.push(i);
+    return messages[i];
+  }
+
+  function showMessage() {
+    count++;
+    messageEl.textContent = pick();
+    messageEl.classList.remove('show');
+    void messageEl.offsetWidth;          // 强制重排，重播动画
+    messageEl.classList.add('show');
+    counterEl.textContent = `已经夸了你 ${count} 次啦`;
+    burstHearts();
+    ding();
+  }
+
+  gift.addEventListener('click', () => {
+    giftArea.style.display = 'none';
+    msgArea.style.display  = 'block';
+    showMessage();
+  });
+
+  nextBtn.addEventListener('click', showMessage);
+
+  /* ====== ② 背景飘落的小爱心 ====== */
+  const emojis = ['💗','💕','💖','🌸','✨','⭐','💫'];
+  function createFallingHeart() {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = (14 + Math.random() * 18) + 'px';
+    h.style.animationDuration = (6 + Math.random() * 8) + 's';
+    h.style.animationDelay = Math.random() * 2 + 's';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 16000);
+  }
+  setInterval(createFallingHeart, 700);
+  for (let i = 0; i < 8; i++) setTimeout(createFallingHeart, i * 300);
+
+  /* ====== ③ 点击时从屏幕中心迸发爱心 ====== */
+  function burstHearts() {
+    const icons = ['💖','✨','💕','⭐'];
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement('div');
+      p.textContent = icons[Math.floor(Math.random() * 4)];
+      p.style.cssText = `
+        position: fixed; left: 50%; top: 50%;
+        font-size: ${14 + Math.random() * 14}px;
+        pointer-events: none; z-index: 999;
+        transition: transform 0.9s cubic-bezier(0.2,0.8,0.3,1), opacity 0.9s;
+      `;
+      document.body.appendChild(p);
+      const angle = Math.random() * Math.PI * 2;
+      const dist  = 80 + Math.random() * 140;
+      requestAnimationFrame(() => {
+        p.style.transform = `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px) scale(0.3)`;
+        p.style.opacity = '0';
+      });
+      setTimeout(() => p.remove(), 1000);
+    }
+  }
+
+  /* ====== ④ 轻量音效（不需要音频文件） ====== */
+  let audioCtx;
+  function ding() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(880, audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(1320, audioCtx.currentTime + 0.12);
+      g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.35);
+    } catch (e) { /* 忽略不支持的情况 */ }
+  }
+</script>
+</body>
+</html>
