@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#fff1f6">
+<meta name="description" content="千万别点这个按钮！一个藏着很多惊喜的小恶作剧。">
+<title>千万别点这个按钮！</title>
+
+<style>
+/* =====================================================
+   文案修改区
+   所有主要文案集中在这里，方便以后修改。
+===================================================== */
+
+:root {
+  --pink: #f17ba9;
+  --pink-dark: #df6699;
+  --pink-light: #ffb2ce;
+  --purple: #9279bb;
+  --text: #73596d;
+  --muted: #b49aaa;
+}
+
+/* =====================================================
+   基础样式
+===================================================== */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  color: var(--text);
+
+  background:
+    radial-gradient(
+      ellipse at 10% 15%,
+      rgba(255, 183, 209, .65),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 90% 18%,
+      rgba(185, 213, 255, .65),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 52% 100%,
+      rgba(255, 219, 191, .7),
+      transparent 45%
+    ),
+    linear-gradient(135deg, #fff5f8, #f4f0ff 50%, #eff8ff);
+}
+
+button {
+  font: inherit;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 3px solid rgba(233, 105, 157, .45);
+  outline-offset: 5px;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+#particleCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* =====================================================
+   主舞台
+===================================================== */
+
+.main-stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding:
+    max(25px, env(safe-area-inset-top))
+    22px
+    max(25px, env(safe-area-inset-bottom));
+}
+
+.main-content {
+  width: 100%;
+  max-width: 520px;
+  text-align: center;
+  animation: stage-enter .85s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.top-decoration {
+  display: inline-block;
+  font-size: clamp(38px, 9vw, 54px);
+  margin-bottom: 22px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(0 6px 12px rgba(255, 130, 170, .2));
+  animation: float 3s ease-in-out infinite;
+}
+
+.main-title {
+  font-size: clamp(25px, 6vw, 39px);
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #6d526d;
+  margin-bottom: 15px;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+.main-subtitle {
+  min-height: 60px;
+  margin-bottom: 28px;
+  padding: 0 8px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  color: #a98c9f;
+  font-size: clamp(14px, 3.8vw, 16px);
+  line-height: 1.85;
+  white-space: pre-wrap;
+
+  transition: opacity .22s, transform .22s;
+}
+
+.main-subtitle.changing {
+  opacity: 0;
+  transform: translateY(7px);
+}
+
+/* =====================================================
+   按钮区域
+===================================================== */
+
+.button-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .4s cubic-bezier(.2,.8,.2,1);
+  will-change: transform;
+}
+
+.main-button {
+  position: relative;
+  min-width: 194px;
+  min-height: 62px;
+  padding: 16px 36px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 999px;
+  color: white;
+  font-size: clamp(17px, 4.5vw, 19px);
+  font-weight: 750;
+  letter-spacing: 1px;
+
+  background: linear-gradient(
+    135deg,
+    #ff9cbe 0%,
+    #f276aa 55%,
+    #e58bc1 100%
+  );
+
+  box-shadow:
+    0 10px 25px rgba(238, 105, 160, .3),
+    inset 0 1px 2px rgba(255,255,255,.55);
+
+  transition:
+    transform .15s,
+    background .3s,
+    box-shadow .3s;
+
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.main-button::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 12%;
+  width: 76%;
+  height: 38%;
+  border-radius: 999px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255,255,255,.3),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.main-button:active {
+  transform: scale(.94);
+  box-shadow: 0 4px 12px rgba(238,105,160,.25);
+}
+
+.main-button.shake {
+  animation: button-shake .42s ease-in-out;
+}
+
+.main-button.surrender {
+  background: linear-gradient(135deg, #b8a5d5, #9785bd);
+}
+
+.click-counter {
+  margin-top: 24px;
+  color: #b59aaa;
+  font-size: 14px;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.little-hint {
+  margin-top: 38px;
+  color: #c4aeba;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+}
+
+/* =====================================================
+   表情情绪条
+===================================================== */
+
+.mood-line {
+  height: 34px;
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #c5a6b9;
+  font-size: 12px;
+  opacity: .9;
+}
+
+.mood-face {
+  display: inline-block;
+  font-size: 23px;
+  transition: transform .25s;
+}
+
+.mood-face.pop {
+  animation: face-pop .35s ease;
+}
+
+/* =====================================================
+   连击提示
+===================================================== */
+
+.toast {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  top: max(35px, env(safe-area-inset-top));
+  transform: translate(-50%, -20px);
+
+  max-width: calc(100vw - 32px);
+  padding: 12px 22px;
+
+  border-radius: 999px;
+  background: rgba(255,255,255,.91);
+  border: 1px solid rgba(255,255,255,.95);
+
+  color: #d678a2;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  box-shadow: 0 8px 28px rgba(180,120,160,.15);
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition:
+    opacity .25s,
+    transform .3s,
+    visibility .3s;
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.toast.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+/* =====================================================
+   假系统警告
+===================================================== */
+
+.fake-alert {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 22px;
+
+  background: rgba(77, 55, 74, .27);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition: opacity .3s, visibility .3s;
+}
+
+.fake-alert.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.alert-card {
+  width: 100%;
+  max-width: 345px;
+  padding: 32px 24px;
+  border-radius: 25px;
+
+  text-align: center;
+  background: rgba(255,255,255,.96);
+
+  box-shadow: 0 20px 60px rgba(100,60,90,.18);
+
+  transform: scale(.9) translateY(15px);
+  transition: transform .35s cubic-bezier(.2,.8,.2,1);
+}
+
+.fake-alert.active .alert-card {
+  transform: scale(1) translateY(0);
+}
+
+.alert-icon {
+  font-size: 43px;
+  margin-bottom: 17px;
+  animation: warning-shake .8s ease-in-out infinite;
+}
+
+.alert-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #886b7f;
+  margin-bottom: 13px;
+}
+
+.alert-description {
+  font-size: 13px;
+  color: #b39cab;
+  line-height: 1.8;
+  min-height: 44px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 9px;
+  margin-top: 20px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #f5eaf0;
+}
+
+.progress-bar {
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffa8c8, #ed76a8);
+  transition: width 1.25s cubic-bezier(.2,.8,.2,1);
+}
+
+.progress-label {
+  margin-top: 9px;
+  font-size: 12px;
+  color: #c09bac;
+  font-variant-numeric: tabular-nums;
+}
+
+.alert-button {
+  width: 100%;
+  min-height: 47px;
+  margin-top: 23px;
+  border-radius: 999px;
+
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+
+  background: linear-gradient(135deg,#f69abb,#e979a8);
+
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(5px);
+  transition: opacity .3s, transform .3s;
+}
+
+.alert-button.ready {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* =====================================================
+   最终彩蛋
+===================================================== */
+
+.easter-egg {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding:
+    max(20px, env(safe-area-inset-top))
+    18px
+    max(20px, env(safe-area-inset-bottom));
+
+  background: rgba(255, 235, 245, .62);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition: opacity .55s, visibility .55s;
+}
+
+.easter-egg.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* =====================================================
+   礼物盒动画
+===================================================== */
+
+.gift-scene {
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  transition: opacity .45s, transform .45s;
+}
+
+.gift-scene.fade-away {
+  opacity: 0;
+  transform: translateY(-25px) scale(.85);
+  pointer-events: none;
+}
+
+.gift-scene.hidden {
+  display: none;
+}
+
+.gift-eyebrow {
+  font-size: 13px;
+  letter-spacing: 4px;
+  color: #d28baa;
+  font-weight: 700;
+  margin-bottom: 22px;
+}
+
+.gift-title {
+  color: #775b70;
+  font-size: clamp(22px,5.5vw,30px);
+  font-weight: 800;
+  margin-bottom: 13px;
+}
+
+.gift-subtitle {
+  color: #b396a8;
+  font-size: 14px;
+  margin-bottom: 48px;
+}
+
+.gift-box-area {
+  position: relative;
+  height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gift-box {
+  position: relative;
+  width: 150px;
+  height: 135px;
+  transform-origin: center bottom;
+}
+
+.gift-body {
+  position: absolute;
+  left: 10px;
+  bottom: 0;
+  width: 130px;
+  height: 93px;
+
+  background: linear-gradient(135deg,#ffbad0,#ef82ad);
+  border-radius: 7px 7px 12px 12px;
+
+  box-shadow:
+    0 15px 25px rgba(221,113,159,.22),
+    inset -8px 0 12px rgba(190,76,126,.08);
+}
+
+.gift-ribbon-vertical {
+  position: absolute;
+  z-index: 2;
+  left: 67px;
+  bottom: 0;
+  width: 18px;
+  height: 95px;
+  background: linear-gradient(90deg,#fff0bf,#ffe0a4);
+}
+
+.gift-ribbon-horizontal {
+  position: absolute;
+  z-index: 4;
+  left: 10px;
+  bottom: 73px;
+  width: 130px;
+  height: 17px;
+  background: linear-gradient(90deg,#ffe9ba,#ffd78d);
+}
+
+.gift-lid {
+  position: absolute;
+  z-index: 5;
+  left: 4px;
+  top: 16px;
+  width: 142px;
+  height: 32px;
+
+  border-radius: 7px;
+  background: linear-gradient(135deg,#ff9fc2,#ed76a5);
+  box-shadow: 0 5px 12px rgba(213,101,146,.16);
+
+  transform-origin: 20px 85%;
+  transition: transform .75s cubic-bezier(.2,.8,.2,1);
+}
+
+.gift-lid-ribbon {
+  position: absolute;
+  width: 18px;
+  height: 32px;
+  left: 62px;
+  top: 0;
+  background: #ffe3a8;
+}
+
+.gift-bow {
+  position: absolute;
+  z-index: 7;
+  width: 35px;
+  height: 23px;
+  top: -15px;
+  left: 39px;
+}
+
+.gift-bow::before,
+.gift-bow::after {
+  content: "";
+  position: absolute;
+  width: 24px;
+  height: 18px;
+  border: 6px solid #ffe7ac;
+  border-radius: 50% 50% 20% 50%;
+}
+
+.gift-bow::before {
+  left: -5px;
+  transform: rotate(27deg);
+}
+
+.gift-bow::after {
+  left: 17px;
+  transform: rotate(-27deg) scaleX(-1);
+}
+
+.gift-box.opening {
+  animation: gift-shake .6s ease-in-out 2;
+}
+
+.gift-box.opening .gift-lid {
+  transform: rotate(-32deg) translate(-35px,-42px);
+}
+
+.gift-box.opening {
+  animation-fill-mode: forwards;
+}
+
+.gift-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gift-sparkles span {
+  position: absolute;
+  font-size: 24px;
+  animation: sparkle-float 2.5s ease-in-out infinite;
+}
+
+.gift-sparkles span:nth-child(1) {
+  left: 13%;
+  top: 25%;
+}
+
+.gift-sparkles span:nth-child(2) {
+  right: 15%;
+  top: 13%;
+  animation-delay: .4s;
+}
+
+.gift-sparkles span:nth-child(3) {
+  left: 22%;
+  bottom: 15%;
+  animation-delay: .7s;
+}
+
+.gift-sparkles span:nth-child(4) {
+  right: 19%;
+  bottom: 24%;
+  animation-delay: .2s;
+}
+
+.gift-opening-text {
+  color: #d58aa9;
+  font-size: 14px;
+  letter-spacing: 2px;
+  margin-top: 27px;
+}
+
+/* =====================================================
+   最终信件
+===================================================== */
+
+.letter-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+
+  width: calc(100% - 36px);
+  max-width: 440px;
+  max-height: calc(100svh - 40px);
+  overflow-y: auto;
+
+  padding: clamp(28px,6vw,45px) 23px 27px;
+
+  border-radius: 28px;
+  border: 1px solid rgba(255,255,255,.95);
+
+  text-align: center;
+
+  background: rgba(255,255,255,.94);
+
+  box-shadow: 0 22px 65px rgba(178,125,160,.2);
+
+  transform: translate(-50%,-42%) scale(.93);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition:
+    transform .65s cubic-bezier(.2,.8,.2,1),
+    opacity .5s,
+    visibility .5s;
+}
+
+.letter-card.show {
+  transform: translate(-50%,-50%) scale(1);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.letter-decoration {
+  font-size: 39px;
+  margin-bottom: 18px;
+  animation: float 3s ease-in-out infinite;
+}
+
+.letter-title {
+  color: #d884a8;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  margin-bottom: 20px;
+}
+
+.letter-message {
+  min-height: 225px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #806477;
+  font-size: clamp(15px,4.1vw,19px);
+  line-height: 2.1;
+  letter-spacing: .5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.typing-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 3px;
+  vertical-align: -2px;
+  background: #e98eb3;
+  animation: cursor-blink .8s step-end infinite;
+}
+
+.typing-cursor.finished {
+  display: none;
+}
+
+.certification {
+  margin: 17px auto 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  padding: 9px 18px;
+  border-radius: 999px;
+
+  color: #d77da1;
+  font-size: 13px;
+  font-weight: 700;
+
+  background: #fff1f6;
+  border: 1px solid rgba(239,164,195,.35);
+
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .5s, transform .5s;
+}
+
+.certification.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.restart-button {
+  min-width: 145px;
+  min-height: 47px;
+  margin-top: 22px;
+  padding: 12px 28px;
+
+  border-radius: 999px;
+  color: #df78a3;
+
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+
+  background: #fff0f6;
+  border: 1px solid rgba(236,149,185,.3);
+
+  transition: transform .15s, background .2s;
+}
+
+.restart-button:active {
+  transform: scale(.94);
+  background: #ffe4ef;
+}
+
+.letter-footer {
+  margin-top: 17px;
+  color: #cbb3c1;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+/* =====================================================
+   动画
+===================================================== */
+
+@keyframes stage-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%,100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes button-shake {
+  0%,100% { transform: translateX(0) rotate(0); }
+  15% { transform: translateX(-7px) rotate(-2deg); }
+  30% { transform: translateX(6px) rotate(2deg); }
+  45% { transform: translateX(-5px) rotate(-1deg); }
+  60% { transform: translateX(4px) rotate(1deg); }
+  75% { transform: translateX(-2px); }
+}
+
+@keyframes face-pop {
+  0% { transform: scale(.5) rotate(-15deg); }
+  60% { transform: scale(1.35) rotate(8deg); }
+  100% { transform: scale(1); }
+}
+
+@keyframes cursor-blink {
+  50% { opacity: 0; }
+}
+
+@keyframes warning-shake {
+  0%,100% { transform: rotate(0); }
+  25% { transform: rotate(-7deg); }
+  75% { transform: rotate(7deg); }
+}
+
+@keyframes gift-shake {
+  0%,100% { transform: rotate(0) translateY(0); }
+  20% { transform: rotate(-5deg) translateY(-5px); }
+  40% { transform: rotate(5deg) translateY(-2px); }
+  60% { transform: rotate(-4deg) translateY(-5px); }
+  80% { transform: rotate(4deg) translateY(-2px); }
+}
+
+@keyframes sparkle-float {
+  0%,100% {
+    transform: translateY(0) scale(.9);
+    opacity: .65;
+  }
+  50% {
+    transform: translateY(-15px) scale(1.2);
+    opacity: 1;
+  }
+}
+
+@media (max-height: 700px) {
+  .top-decoration { margin-bottom: 10px; }
+  .main-title { margin-bottom: 8px; }
+  .main-subtitle { min-height: 45px; margin-bottom: 17px; }
+  .little-hint { margin-top: 20px; }
+  .mood-line { margin-top: 10px; }
+  .gift-subtitle { margin-bottom: 25px; }
+  .gift-box-area { height: 165px; }
+  .letter-card { padding-top: 22px; padding-bottom: 20px; }
+  .letter-decoration { margin-bottom: 10px; }
+  .letter-title { margin-bottom: 12px; }
+  .letter-message { min-height: 180px; line-height: 1.9; }
+  .certification { margin-top: 8px; }
+  .restart-button { margin-top: 12px; }
+}
+
+@media (max-width: 390px) {
+  .main-content { max-width: 340px; }
+  .main-button { min-width: 180px; }
+  .little-hint { font-size: 11px; }
+  .letter-card { border-radius: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- 背景粒子 -->
+<canvas id="particleCanvas" aria-hidden="true"></canvas>
+
+<!-- 主页面 -->
+<main class="main-stage">
+  <section class="main-content">
+
+    <div class="top-decoration" id="topDecoration" title="试着点我几下">
+      🙅🏻‍♀️
+    </div>
+
+    <h1 class="main-title" id="mainTitle">
+      🚫 千万别点这个按钮
+    </h1>
+
+    <p class="main-subtitle" id="mainMessage">
+      真的，点了会有很严重的后果。
+    </p>
+
+    <div class="button-wrap" id="buttonWrap">
+      <button class="main-button" id="mainButton" type="button">
+        我就要点
+      </button>
+    </div>
+
+    <p class="click-counter" id="clickCounter" aria-live="polite">
+      已点击 0 次
+    </p>
+
+    <div class="mood-line">
+      <span>当前心情：</span>
+      <span class="mood-face" id="moodFace">😊</span>
+      <span id="moodText">心情还不错</span>
+    </div>
+
+    <p class="little-hint">
+      偷偷提醒：听话的人不会乱点哦
+    </p>
+
+  </section>
+</main>
+
+<!-- 连击通知 -->
+<div class="toast" id="toast"></div>
+
+<!-- 假系统警告 -->
+<section class="fake-alert" id="fakeAlert" aria-hidden="true">
+  <div class="alert-card">
+
+    <div class="alert-icon">⚠️</div>
+
+    <h2 class="alert-title" id="alertTitle">
+      系统警告
+    </h2>
+
+    <p class="alert-description" id="alertDescription">
+      检测到按钮正在遭受连续攻击……
+    </p>
+
+    <div class="progress-track">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <p class="progress-label" id="progressLabel">0%</p>
+
+    <button class="alert-button" id="alertButton" type="button">
+      行了行了，继续欺负它
+    </button>
+
+  </div>
+</section>
+
+<!-- 最终彩蛋 -->
+<section class="easter-egg" id="easterEgg" aria-hidden="true">
+
+  <!-- 拆礼物场景 -->
+  <div class="gift-scene" id="giftScene">
+
+    <p class="gift-eyebrow">A LITTLE SURPRISE</p>
+
+    <h2 class="gift-title">送你一个小礼物 🎁</h2>
+
+    <p class="gift-subtitle">
+      终于等到你啦，亲手拆开看看吧。
+    </p>
+
+    <div class="gift-box-area">
+
+      <div class="gift-sparkles">
+        <span>✨</span>
+        <span>💗</span>
+        <span>⭐</span>
+        <span>🌸</span>
+      </div>
+
+      <div class="gift-box" id="giftBox">
+
+        <div class="gift-body"></div>
+
+        <div class="gift-ribbon-vertical"></div>
+
+        <div class="gift-ribbon-horizontal"></div>
+
+        <div class="gift-lid">
+          <div class="gift-lid-ribbon"></div>
+          <div class="gift-bow"></div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <p class="gift-opening-text" id="giftOpeningText">
+      正在准备你的惊喜……
+    </p>
+
+  </div>
+
+  <!-- 最终信件 -->
+  <div class="letter-card" id="letterCard">
+
+    <div class="letter-decoration">💗</div>
+
+    <p class="letter-title">
+      A LITTLE MESSAGE FOR YOU
+    </p>
+
+    <div class="letter-message">
+      <span id="typedText"></span><span class="typing-cursor" id="typingCursor"></span>
+    </div>
+
+    <div class="certification" id="certification">
+      🏅 今日可爱认证：100分
+    </div>
+
+    <button class="restart-button" id="restartButton" type="button">
+      ↻ 再玩一次
+    </button>
+
+    <p class="letter-footer">
+      愿你每天都有好心情 ✨
+    </p>
+
+  </div>
+
+</section>
+
+<script>
+"use strict";
+
+/* =====================================================
+   1. 文案修改区
+   以后修改文案，只需要改这里。
+===================================================== */
+
+const COPY = {
+
+  initial:
+    "真的，点了会有很严重的后果。",
+
+  replies: [
+    "……你点了。行，我记住你了。",
+    "又来？你是不是有点叛逆 😏",
+    "第三次了，我劝你善良。",
+    "第四次！你怎么还不听劝呀！",
+    "第五次……我的按钮生涯要结束了吗？",
+    "第六次！救命！谁来管管她！",
+    "第七次。行行行，你赢了，我投降！"
+  ],
+
+  surrendered:
+    "……行，你赢了。拿去吧。",
+
+  fakeWarning:
+    "检测到按钮正在遭受连续攻击……",
+
+  fakeWarningEnd:
+    "骗你的哈哈哈哈！按钮没坏，是你太好骗了！😂",
+
+  combo:
+    "连击达成！你这是有多想欺负我呀！💗",
+
+  longPressSecret:
+    "哎呀！你竟然发现了长按秘密！给你一个小心心 💗",
+
+  decorationSecret:
+    "哇，你是不是在偷偷寻找隐藏关卡？🌸",
+
+  finalMessage:
+`行吧，闹够了。
+
+其实也没什么大事，
+就是想告诉你：
+
+        你今天也超可爱的 ✨
+
+        —— 一个很闲的人`
+};
+
+
+/* =====================================================
+   2. 性能配置区
+===================================================== */
+
+const CONFIG = {
+
+  // 背景常驻粒子数量
+  ambientCount: 12,
+
+  // 每次点击爆炸数量
+  burstMin: 12,
+  burstMax: 14,
+
+  // 粒子总量限制
+  maxParticles: 100,
+
+  // 画布最大帧率
+  maxFPS: 50,
+
+  // 连击判定时间
+  comboInterval: 1500,
+
+  // 连击所需次数
+  comboTarget: 3,
+
+  // 打字机速度
+  typingSpeed: 65,
+
+  // 长按判定时间
+  longPressDuration: 3000,
+
+  // 装饰表情点击次数
+  decorationTarget: 5,
+
+  // 背景表情
+  ambientEmojis: [
+    "💗","✨","🌸","💕","⭐","🫧","🌷"
+  ],
+
+  // 爆炸表情
+  burstEmojis: [
+    "💗","💖","✨","🌸","💕","🎀","⭐","🫧","🥰"
+  ]
+};
+
+
+/* =====================================================
+   3. 获取页面元素
+===================================================== */
+
+const canvas = document.getElementById("particleCanvas");
+const ctx = canvas.getContext("2d", { alpha: true });
+
+const mainButton = document.getElementById("mainButton");
+const mainMessage = document.getElementById("mainMessage");
+const clickCounter = document.getElementById("clickCounter");
+
+const buttonWrap = document.getElementById("buttonWrap");
+
+const moodFace = document.getElementById("moodFace");
+const moodText = document.getElementById("moodText");
+
+const topDecoration = document.getElementById("topDecoration");
+const mainTitle = document.getElementById("mainTitle");
+
+const toast = document.getElementById("toast");
+
+const fakeAlert = document.getElementById("fakeAlert");
+const alertTitle = document.getElementById("alertTitle");
+const alertDescription = document.getElementById("alertDescription");
+const progressBar = document.getElementById("progressBar");
+const progressLabel = document.getElementById("progressLabel");
+const alertButton = document.getElementById("alertButton");
+
+const easterEgg = document.getElementById("easterEgg");
+const giftScene = document.getElementById("giftScene");
+const giftBox = document.getElementById("giftBox");
+const giftOpeningText = document.getElementById("giftOpeningText");
+
+const letterCard = document.getElementById("letterCard");
+const typedText = document.getElementById("typedText");
+const typingCursor = document.getElementById("typingCursor");
+const certification = document.getElementById("certification");
+const restartButton = document.getElementById("restartButton");
+
+
+/* =====================================================
+   4. 游戏状态
+===================================================== */
+
+let clickCount = 0;
+
+let comboCount = 0;
+let lastClickTime = 0;
+
+let decorationCount = 0;
+
+let secretActivated = new Set();
+
+let typingTimer = null;
+let typingToken = 0;
+
+let messageTimer = null;
+let toastTimer = null;
+let longPressTimer = null;
+
+let delayedTasks = new Set();
+
+let width = window.innerWidth;
+let height = window.innerHeight;
+
+let dpr = 1;
+
+let particles = [];
+
+let rafId = 0;
+let lastFrame = 0;
+let spawnTimer = 0;
+
+
+/* =====================================================
+   5. 定时任务管理
+   重置时可以统一清除所有尚未执行的任务。
+===================================================== */
+
+function later(callback, delay) {
+  const timer = setTimeout(() => {
+    delayedTasks.delete(timer);
+    callback();
+  }, delay);
+
+  delayedTasks.add(timer);
+
+  return timer;
+}
+
+function clearDelayedTasks() {
+  for (const timer of delayedTasks) {
+    clearTimeout(timer);
+  }
+
+  delayedTasks.clear();
+}
+
+
+/* =====================================================
+   6. Emoji 离屏缓存
+   同一种表情只绘制一次，粒子直接使用缓存图片。
+===================================================== */
+
+const emojiCache = new Map();
+
+function getEmojiSprite(emoji) {
+
+  if (emojiCache.has(emoji)) {
+    return emojiCache.get(emoji);
+  }
+
+  const sprite = document.createElement("canvas");
+
+  sprite.width = 128;
+  sprite.height = 128;
+
+  const spriteCtx = sprite.getContext("2d");
+
+  spriteCtx.font =
+    '100px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+
+  spriteCtx.textAlign = "center";
+  spriteCtx.textBaseline = "middle";
+
+  spriteCtx.fillText(emoji, 64, 66);
+
+  emojiCache.set(emoji, sprite);
+
+  return sprite;
+}
+
+
+/* =====================================================
+   7. Canvas 自适应
+===================================================== */
+
+function resizeCanvas() {
+
+  width = window.innerWidth;
+  height = window.innerHeight;
+
+  dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+
+  canvas.style.width = width + "px";
+  canvas.style.height = height + "px";
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+window.addEventListener("resize", resizeCanvas, {
+  passive: true
+});
+
+resizeCanvas();
+
+
+/* =====================================================
+   8. 粒子系统
+===================================================== */
+
+function random(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+
+/* 背景飘落粒子 */
+
+function createAmbientParticle(initial = false) {
+
+  const size = random(14, 21);
+
+  return {
+
+    type: "ambient",
+
+    x: random(0, width),
+
+    y: initial ? random(0, height) : -25,
+
+    vx: random(-5, 5),
+
+    vy: random(12, 23),
+
+    size,
+
+    rotation: random(-0.5, 0.5),
+
+    spin: random(-0.2, 0.2),
+
+    life: 0,
+
+    maxLife: random(13, 19),
+
+    phase: random(0, 6.28),
+
+    emoji: pick(CONFIG.ambientEmojis)
+  };
+}
+
+
+/* 点击爆炸粒子 */
+
+function createBurstParticle(x, y) {
+
+  const angle = random(0, Math.PI * 2);
+
+  const speed = random(100, 230);
+
+  return {
+
+    type: "burst",
+
+    x,
+    y,
+
+    vx: Math.cos(angle) * speed,
+
+    vy: Math.sin(angle) * speed - random(40, 100),
+
+    gravity: random(380, 520),
+
+    size: random(17, 26),
+
+    rotation: random(0, Math.PI * 2),
+
+    spin: random(-6, 6),
+
+    life: 0,
+
+    maxLife: random(.65, 1.05),
+
+    emoji: pick(CONFIG.burstEmojis)
+  };
+}
+
+
+/* 普通点击爆炸 */
+
+function createExplosion(x, y) {
+
+  const count = Math.floor(
+    random(CONFIG.burstMin, CONFIG.burstMax + 1)
+  );
+
+  const available = CONFIG.maxParticles - particles.length;
+
+  const actualCount = Math.min(count, available);
+
+  for (let i = 0; i < actualCount; i++) {
+    particles.push(createBurstParticle(x, y));
+  }
+}
+
+
+/* 礼物拆开时的庆祝效果 */
+
+function createCelebration(x, y) {
+
+  const count = 28;
+
+  const available = CONFIG.maxParticles - particles.length;
+
+  for (let i = 0; i < Math.min(count, available); i++) {
+    particles.push(createBurstParticle(
+      x + random(-28, 28),
+      y + random(-20, 20)
+    ));
+  }
+}
+
+
+/* 初始化背景 */
+
+for (let i = 0; i < CONFIG.ambientCount; i++) {
+  particles.push(createAmbientParticle(true));
+}
+
+
+/* 更新粒子 */
+
+function updateParticle(p, dt) {
+
+  p.life += dt;
+
+  if (p.type === "ambient") {
+
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+
+    p.x += Math.sin(
+      p.life * .8 + p.phase
+    ) * 8 * dt;
+
+    p.rotation += p.spin * dt;
+
+    return p.life < p.maxLife && p.y < height + 30;
+  }
+
+  p.vy += p.gravity * dt;
+
+  p.x += p.vx * dt;
+  p.y += p.vy * dt;
+
+  p.rotation += p.spin * dt;
+
+  p.vx *= Math.pow(.985, dt * 60);
+
+  return p.life < p.maxLife;
+}
+
+
+/* 绘制粒子 */
+
+function drawParticle(p) {
+
+  let alpha;
+
+  if (p.type === "burst") {
+
+    alpha = Math.max(
+      0,
+      1 - p.life / p.maxLife
+    );
+
+  } else {
+
+    const fadeIn = Math.min(p.life / 1.5, 1);
+
+    const fadeOut = Math.min(
+      (p.maxLife - p.life) / 2,
+      1
+    );
+
+    alpha = Math.max(
+      0,
+      Math.min(fadeIn, fadeOut)
+    ) * .8;
+  }
+
+  const sprite = getEmojiSprite(p.emoji);
+
+  ctx.save();
+
+  ctx.globalAlpha = alpha;
+
+  ctx.translate(p.x, p.y);
+
+  ctx.rotate(p.rotation);
+
+  ctx.drawImage(
+    sprite,
+    -p.size / 2,
+    -p.size / 2,
+    p.size,
+    p.size
+  );
+
+  ctx.restore();
+}
+
+
+/* 唯一的 Canvas 动画循环 */
+
+function animate(timestamp) {
+
+  rafId = requestAnimationFrame(animate);
+
+  const frameInterval = 1000 / CONFIG.maxFPS;
+
+  if (timestamp - lastFrame < frameInterval) {
+    return;
+  }
+
+  const dt = Math.min(
+    lastFrame ? (timestamp - lastFrame) / 1000 : .016,
+    .04
+  );
+
+  lastFrame = timestamp;
+
+  ctx.clearRect(0, 0, width, height);
+
+  let ambientCount = 0;
+
+  for (const p of particles) {
+    if (p.type === "ambient") {
+      ambientCount++;
+    }
+  }
+
+  spawnTimer += dt;
+
+  if (
+    ambientCount < CONFIG.ambientCount &&
+    spawnTimer >= .35 &&
+    particles.length < CONFIG.maxParticles
+  ) {
+
+    particles.push(createAmbientParticle());
+
+    spawnTimer = 0;
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+
+    const p = particles[i];
+
+    if (!updateParticle(p, dt)) {
+      particles.splice(i, 1);
+      continue;
+    }
+
+    drawParticle(p);
+  }
+}
+
+
+/* 后台自动暂停 */
+
+function startAnimation() {
+
+  if (!rafId) {
+    lastFrame = 0;
+    rafId = requestAnimationFrame(animate);
+  }
+}
+
+function stopAnimation() {
+
+  if (rafId) {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  lastFrame = 0;
+}
+
+document.addEventListener("visibilitychange", () => {
+
+  if (document.hidden) {
+    stopAnimation();
+  } else {
+    startAnimation();
+  }
+});
+
+startAnimation();
+
+
+/* =====================================================
+   9. 文案切换和提示
+===================================================== */
+
+function changeMessage(message) {
+
+  clearTimeout(messageTimer);
+
+  mainMessage.classList.add("changing");
+
+  messageTimer = setTimeout(() => {
+
+    mainMessage.textContent = message;
+
+    mainMessage.classList.remove("changing");
+
+  }, 170);
+}
+
+
+function showToast(message) {
+
+  clearTimeout(toastTimer);
+
+  toast.textContent = message;
+
+  toast.classList.add("show");
+
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 1800);
+}
+
+
+function updateCounter() {
+
+  clickCounter.textContent = `已点击 ${clickCount} 次`;
+}
+
+
+function updateMood(face, text) {
+
+  moodFace.textContent = face;
+
+  moodText.textContent = text;
+
+  moodFace.classList.remove("pop");
+
+  void moodFace.offsetWidth;
+
+  moodFace.classList.add("pop");
+}
+
+
+/* =====================================================
+   10. 按钮动画
+===================================================== */
+
+function shakeButton() {
+
+  mainButton.classList.remove("shake");
+
+  void mainButton.offsetWidth;
+
+  mainButton.classList.add("shake");
+}
+
+mainButton.addEventListener("animationend", () => {
+  mainButton.classList.remove("shake");
+});
+
+
+/* 按钮躲避行为 */
+
+function moveButton(count) {
+
+  if (count === 4) {
+
+    buttonWrap.style.transform = "translateX(-18px)";
+
+  } else if (count === 5) {
+
+    buttonWrap.style.transform = "translateX(20px)";
+
+  } else if (count === 6) {
+
+    buttonWrap.style.transform = "translateY(-4px) scale(.83)";
+
+    later(() => {
+      if (clickCount === 6) {
+        buttonWrap.style.transform = "translateY(0) scale(1)";
+      }
+    }, 650);
+
+  } else if (count >= 7) {
+
+    buttonWrap.style.transform = "translateX(0) scale(1)";
+  }
+}
+
+
+/* =====================================================
+   11. 连击系统
+===================================================== */
+
+function updateCombo() {
+
+  const now = performance.now();
+
+  if (
+    now - lastClickTime <= CONFIG.comboInterval
+  ) {
+    comboCount++;
+  } else {
+    comboCount = 1;
+  }
+
+  lastClickTime = now;
+
+  if (comboCount >= CONFIG.comboTarget) {
+
+    showToast(COPY.combo);
+
+    const rect = mainButton.getBoundingClientRect();
+
+    createCelebration(
+      rect.left + rect.width / 2,
+      rect.top + rect.height / 2
+    );
+
+    comboCount = 0;
+  }
+}
+
+
+/* =====================================================
+   12. 假系统崩溃
+===================================================== */
+
+let alertInProgress = false;
+
+function showFakeAlert() {
+
+  if (alertInProgress) return;
+
+  alertInProgress = true;
+
+  mainButton.disabled = true;
+
+  alertTitle.textContent = "系统警告！";
+
+  alertDescription.textContent = COPY.fakeWarning;
+
+  progressBar.style.width = "0%";
+
+  progressLabel.textContent = "0%";
+
+  alertButton.classList.remove("ready");
+
+  fakeAlert.classList.add("active");
+
+  fakeAlert.setAttribute("aria-hidden", "false");
+
+  // 进度条启动
+  later(() => {
+
+    if (!fakeAlert.classList.contains("active")) return;
+
+    progressBar.style.width = "99%";
+
+  }, 80);
+
+  // 停在 99%，制造假死效果
+  later(() => {
+
+    if (!fakeAlert.classList.contains("active")) return;
+
+    progressLabel.textContent = "99%";
+
+    alertTitle.textContent = "抢救中……";
+
+    alertDescription.textContent =
+      "按钮正在申请退休，请不要继续伤害它！";
+
+  }, 1350);
+
+  // 反转
+  later(() => {
+
+    if (!fakeAlert.classList.contains("active")) return;
+
+    alertTitle.textContent = "哈哈哈哈！";
+
+    alertDescription.textContent = COPY.fakeWarningEnd;
+
+    progressLabel.textContent = "100%";
+
+    alertButton.classList.add("ready");
+
+  }, 2350);
+}
+
+
+function closeFakeAlert() {
+
+  fakeAlert.classList.remove("active");
+
+  fakeAlert.setAttribute("aria-hidden", "true");
+
+  mainButton.disabled = false;
+
+  alertInProgress = false;
+}
+
+alertButton.addEventListener("click", closeFakeAlert);
+
+
+/* =====================================================
+   13. 隐藏彩蛋系统
+===================================================== */
+
+function activateSecret(key, message, target) {
+
+  if (secretActivated.has(key)) {
+    return;
+  }
+
+  secretActivated.add(key);
+
+  showToast(message);
+
+  if (target) {
+
+    const rect = target.getBoundingClientRect();
+
+    createCelebration(
+      rect.left + rect.width / 2,
+      rect.top + rect.height / 2
+    );
+
+  } else {
+
+    createCelebration(
+      width / 2,
+      height / 2
+    );
+  }
+}
+
+
+/* 彩蛋一：长按标题三秒 */
+
+function startTitleLongPress() {
+
+  clearTimeout(longPressTimer);
+
+  longPressTimer = setTimeout(() => {
+
+    activateSecret(
+      "titleLongPress",
+      COPY.longPressSecret,
+      mainTitle
+    );
+
+  }, CONFIG.longPressDuration);
+}
+
+function cancelTitleLongPress() {
+  clearTimeout(longPressTimer);
+  longPressTimer = null;
+}
+
+mainTitle.addEventListener("pointerdown", startTitleLongPress);
+
+mainTitle.addEventListener("pointerup", cancelTitleLongPress);
+
+mainTitle.addEventListener("pointerleave", cancelTitleLongPress);
+
+mainTitle.addEventListener("pointercancel", cancelTitleLongPress);
+
+mainTitle.addEventListener("contextmenu", event => {
+  event.preventDefault();
+});
+
+
+/* 彩蛋二：顶部表情点击五次 */
+
+topDecoration.addEventListener("click", () => {
+
+  decorationCount++;
+
+  if (decorationCount >= CONFIG.decorationTarget) {
+
+    decorationCount = 0;
+
+    activateSecret(
+      "decorationClick",
+      COPY.decorationSecret,
+      topDecoration
+    );
+  }
+
+});
+
+
+/* =====================================================
+   14. 点击主按钮：完整剧情
+===================================================== */
+
+function handleMainClick(event) {
+
+  if (
+    clickCount >= 9 ||
+    mainButton.disabled ||
+    fakeAlert.classList.contains("active")
+  ) {
+    return;
+  }
+
+  clickCount++;
+
+  updateCounter();
+
+  updateCombo();
+
+  // 获取点击坐标
+  let x = event.clientX;
+  let y = event.clientY;
+
+  // 键盘点击时使用按钮中心
+  if (!x && !y) {
+
+    const rect = mainButton.getBoundingClientRect();
+
+    x = rect.left + rect.width / 2;
+
+    y = rect.top + rect.height / 2;
+  }
+
+  createExplosion(x, y);
+
+  shakeButton();
+
+  moveButton(clickCount);
+
+  // 第 1 次
+  if (clickCount === 1) {
+
+    changeMessage(COPY.replies[0]);
+
+    updateMood("😳", "有点意外");
+
+    topDecoration.textContent = "😳";
+
+  }
+
+  // 第 2 次
+  else if (clickCount === 2) {
+
+    changeMessage(COPY.replies[1]);
+
+    updateMood("🙄", "开始嫌弃");
+
+    topDecoration.textContent = "🙄";
+
+  }
+
+  // 第 3 次
+  else if (clickCount === 3) {
+
+    changeMessage(COPY.replies[2]);
+
+    updateMood("😠", "有点生气");
+
+    topDecoration.textContent = "😠";
+
+  }
+
+  // 第 4 次：按钮开始逃跑
+  else if (clickCount === 4) {
+
+    changeMessage(COPY.replies[3]);
+
+    updateMood("😤", "正在躲避");
+
+    topDecoration.textContent = "😤";
+
+    showToast("哼！你再点我就躲起来！");
+
+  }
+
+  // 第 5 次：假系统警告
+  else if (clickCount === 5) {
+
+    changeMessage(COPY.replies[4]);
+
+    updateMood("😭", "濒临崩溃");
+
+    topDecoration.textContent = "😭";
+
+    later(() => {
+      if (clickCount === 5) {
+        showFakeAlert();
+      }
+    }, 400);
+
+  }
+
+  // 第 6 次：按钮缩小
+  else if (clickCount === 6) {
+
+    changeMessage(COPY.replies[5]);
+
+    updateMood("🥺", "开始求饶");
+
+    topDecoration.textContent = "🥺";
+
+    showToast("别点了！我真的很小了！");
+
+  }
+
+  // 第 7 次：举白旗
+  else if (clickCount === 7) {
+
+    changeMessage(COPY.replies[6]);
+
+    updateMood("🏳️", "投降认输");
+
+    topDecoration.textContent = "🏳️";
+
+    mainButton.textContent = "🏳️ 我投降啦";
+
+    mainButton.classList.add("surrender");
+
+    showToast("好了好了！你是赢家！");
+
+  }
+
+  // 第 8 次：变成礼物
+  else if (clickCount === 8) {
+
+    changeMessage(COPY.surrendered);
+
+    updateMood("🎁", "准备惊喜");
+
+    topDecoration.textContent = "🎁";
+
+    mainButton.textContent = "🎁 打开礼物";
+
+    mainButton.classList.remove("surrender");
+
+    mainButton.style.background =
+      "linear-gradient(135deg,#f5a5c4,#df82b5)";
+
+    buttonWrap.style.transform = "translateX(0) scale(1)";
+
+    showToast("最后一步！这次真的有礼物！");
+
+  }
+
+  // 第 9 次：进入最终动画
+  else if (clickCount === 9) {
+
+    updateMood("💗", "惊喜准备中");
+
+    openEasterEgg();
+  }
+
+}
+
+mainButton.addEventListener("click", handleMainClick);
+
+
+/* =====================================================
+   15. 礼物拆封
+===================================================== */
+
+function openEasterEgg() {
+
+  // 开启最终页面
+  easterEgg.classList.add("active");
+
+  easterEgg.setAttribute("aria-hidden", "false");
+
+  // 恢复初始动画状态
+  giftScene.classList.remove("hidden", "fade-away");
+
+  giftBox.classList.remove("opening");
+
+  letterCard.classList.remove("show");
+
+  certification.classList.remove("show");
+
+  typedText.textContent = "";
+
+  typingCursor.classList.remove("finished");
+
+  giftOpeningText.textContent = "正在准备你的惊喜……";
+
+  stopTyping();
+
+  // 小停顿后开始晃动礼物盒
+  later(() => {
+
+    if (!easterEgg.classList.contains("active")) return;
+
+    giftBox.classList.add("opening");
+
+    giftOpeningText.textContent = "礼物正在拆开……💗";
+
+  }, 350);
+
+  // 礼物消失，出现信件
+  later(() => {
+
+    if (!easterEgg.classList.contains("active")) return;
+
+    const rect = giftBox.getBoundingClientRect();
+
+    createCelebration(
+      rect.left + rect.width / 2,
+      rect.top + rect.height / 2
+    );
+
+    giftScene.classList.add("fade-away");
+
+  }, 1450);
+
+  // 信件出现，打字机开始
+  later(() => {
+
+    if (!easterEgg.classList.contains("active")) return;
+
+    giftScene.classList.add("hidden");
+
+    letterCard.classList.add("show");
+
+    startTyping(COPY.finalMessage);
+
+  }, 2000);
+}
+
+
+/* =====================================================
+   16. 打字机
+===================================================== */
+
+function stopTyping() {
+
+  typingToken++;
+
+  clearTimeout(typingTimer);
+
+  typingTimer = null;
+}
+
+
+function startTyping(text) {
+
+  stopTyping();
+
+  const token = typingToken;
+
+  const chars = Array.from(text);
+
+  let index = 0;
+
+  typedText.textContent = "";
+
+  typingCursor.classList.remove("finished");
+
+  certification.classList.remove("show");
+
+  function nextCharacter() {
+
+    if (token !== typingToken) {
+      return;
+    }
+
+    if (index >= chars.length) {
+
+      typingCursor.classList.add("finished");
+
+      later(() => {
+
+        if (
+          token === typingToken &&
+          easterEgg.classList.contains("active")
+        ) {
+          certification.classList.add("show");
+        }
+
+      }, 350);
+
+      typingTimer = null;
+
+      return;
+    }
+
+    const char = chars[index];
+
+    typedText.textContent += char;
+
+    index++;
+
+    let delay = CONFIG.typingSpeed;
+
+    if ("，。！？：；…".includes(char)) {
+      delay = 260;
+    } else if (char === "\n") {
+      delay = 180;
+    }
+
+    typingTimer = setTimeout(nextCharacter, delay);
+  }
+
+  nextCharacter();
+}
+
+
+/* =====================================================
+   17. 再来一次：完整重置
+===================================================== */
+
+function resetGame() {
+
+  stopTyping();
+
+  clearDelayedTasks();
+
+  clearTimeout(messageTimer);
+
+  clearTimeout(toastTimer);
+
+  cancelTitleLongPress();
+
+  // 重置游戏状态
+  clickCount = 0;
+
+  comboCount = 0;
+
+  lastClickTime = 0;
+
+  decorationCount = 0;
+
+  secretActivated.clear();
+
+  alertInProgress = false;
+
+  // 清理彩蛋提示
+  toast.classList.remove("show");
+
+  // 计数
+  updateCounter();
+
+  // 文案
+  mainMessage.textContent = COPY.initial;
+
+  mainMessage.classList.remove("changing");
+
+  // 按钮恢复
+  mainButton.disabled = false;
+
+  mainButton.textContent = "我就要点";
+
+  mainButton.classList.remove("shake", "surrender");
+
+  mainButton.style.background = "";
+
+  buttonWrap.style.transform = "translateX(0) scale(1)";
+
+  // 心情恢复
+  updateMood("😊", "心情还不错");
+
+  topDecoration.textContent = "🙅🏻‍♀️";
+
+  // 关闭假系统窗口
+  fakeAlert.classList.remove("active");
+
+  fakeAlert.setAttribute("aria-hidden", "true");
+
+  progressBar.style.width = "0%";
+
+  progressLabel.textContent = "0%";
+
+  alertButton.classList.remove("ready");
+
+  // 关闭彩蛋层
+  easterEgg.classList.remove("active");
+
+  easterEgg.setAttribute("aria-hidden", "true");
+
+  // 礼物恢复
+  giftScene.classList.remove("hidden", "fade-away");
+
+  giftBox.classList.remove("opening");
+
+  letterCard.classList.remove("show");
+
+  certification.classList.remove("show");
+
+  giftOpeningText.textContent = "正在准备你的惊喜……";
+
+  // 清空信件
+  typedText.textContent = "";
+
+  typingCursor.classList.remove("finished");
+
+  // 清理爆炸粒子，只保留背景粒子
+  particles = particles.filter(
+    p => p.type === "ambient"
+  );
+}
+
+restartButton.addEventListener("click", resetGame);
+
+
+/* =====================================================
+   18. 移动端手势处理
+===================================================== */
+
+document.addEventListener("dblclick", event => {
+  event.preventDefault();
+}, { passive: false });
+
+document.addEventListener("gesturestart", event => {
+  event.preventDefault();
+}, { passive: false });
+
+</script>
+
+</body>
+</html>
