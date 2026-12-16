@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff3f2">
+<title>帮我把这段话补完｜小小互动剧场</title>
+<style>
+:root{
+  --ink:#493b43;--muted:#8d7d85;--pink:#f28ca7;--pink-deep:#e76f91;
+  --cream:#fffaf4;--paper:#fff;--line:#f1dfe2;--shadow:0 18px 55px rgba(126,74,91,.12);
+  --mint:#dff3e9;--lav:#eee8ff;--yellow:#fff0c9;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;color:var(--ink);
+  font-family:ui-rounded,"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(circle at 8% 8%,rgba(255,214,224,.75),transparent 28rem),
+    radial-gradient(circle at 94% 24%,rgba(255,235,194,.65),transparent 26rem),
+    linear-gradient(145deg,#fff6f1 0%,#fff9f7 48%,#f8f3ff 100%);
+  overflow-x:hidden;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid rgba(231,111,145,.35);outline-offset:3px}
+.topbar{
+  width:min(100% - 32px,960px);margin:0 auto;padding:18px 0 8px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:850;letter-spacing:.02em;cursor:pointer;user-select:none}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:#ffe0e7;box-shadow:0 5px 12px #f5d2db;font-size:18px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.small-btn{
+  border:1px solid var(--line);background:rgba(255,255,255,.74);color:var(--ink);
+  border-radius:999px;padding:9px 13px;font-size:13px;font-weight:700;
+}
+.small-btn:hover{background:#fff}
+main{width:min(100% - 32px,860px);margin:0 auto;padding:28px 0 68px}
+.view{display:none;animation:rise .35s ease both}
+.view.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.hero{text-align:center;padding:42px 12px 22px}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;background:#fff;border:1px solid #f6e2e5;color:#bd7186;font-size:12px;font-weight:800;letter-spacing:.08em}
+h1{font-size:clamp(32px,7vw,54px);line-height:1.18;letter-spacing:-.045em;margin:20px 0 12px}
+.hero p{max-width:530px;margin:0 auto;color:var(--muted);font-size:15px;line-height:1.9}
+.hero-doodle{font-size:34px;margin:22px 0 8px;letter-spacing:13px;filter:drop-shadow(0 5px 8px #f6d7df)}
+.primary,.secondary,.ghost{
+  border:0;border-radius:16px;padding:14px 22px;font-weight:850;transition:transform .18s,box-shadow .18s,background .18s;
+}
+.primary{background:linear-gradient(135deg,#f6a0b5,#ea7798);color:#fff;box-shadow:0 9px 20px rgba(231,111,145,.24)}
+.primary:hover{transform:translateY(-2px);box-shadow:0 13px 25px rgba(231,111,145,.3)}
+.secondary{background:#fff;color:#be6e85;border:1px solid #f3d8df}
+.secondary:hover{background:#fff5f7}
+.ghost{background:transparent;color:var(--muted);padding:11px 15px}
+.ghost:hover{background:#fff8}
+.hero-buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:27px}
+.note{font-size:12px;color:#a6949c;margin-top:17px}
+.panel{
+  background:rgba(255,255,255,.84);border:1px solid rgba(255,224,229,.95);
+  border-radius:28px;padding:clamp(20px,5vw,34px);box-shadow:var(--shadow);backdrop-filter:blur(10px);
+}
+.section-head{text-align:center;margin:5px 0 25px}
+.section-head h2{font-size:clamp(24px,5vw,34px);margin:0 0 9px;letter-spacing:-.03em}
+.section-head p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.mode-card{
+  text-align:left;border:1px solid var(--line);background:#fff;border-radius:20px;padding:18px;
+  min-height:148px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+  transition:transform .18s,border-color .18s,box-shadow .18s;position:relative;overflow:hidden;color:var(--ink);
+}
+.mode-card:hover{transform:translateY(-3px);border-color:#f2b6c5;box-shadow:0 10px 24px rgba(126,74,91,.09)}
+.mode-emoji{font-size:27px}
+.mode-name{font-size:17px;font-weight:900}
+.mode-desc{font-size:12px;color:var(--muted);line-height:1.55}
+.mode-tag{position:absolute;right:13px;top:13px;font-size:10px;color:#c0798c;background:#fff0f3;padding:5px 8px;border-radius:99px;font-weight:800}
+.mode-card.secret{grid-column:1/-1;min-height:112px;background:linear-gradient(110deg,#fff8f4,#fff1f5);border-style:dashed}
+.mode-card.secret.locked{filter:saturate(.65)}
+.mode-card.secret .mode-desc{max-width:500px}
+.script-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.script-card{border:1px solid var(--line);background:#fff;border-radius:19px;padding:17px;text-align:left;color:var(--ink);min-height:153px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.script-card:hover{transform:translateY(-3px);border-color:#f2b6c5;box-shadow:0 10px 24px rgba(126,74,91,.09)}
+.script-card .script-icon{font-size:25px}
+.script-card .script-title{font-size:16px;font-weight:900}
+.script-card .script-desc{font-size:12px;color:var(--muted);line-height:1.65}
+.script-card .script-count{margin-top:auto;font-size:10px;color:#bd8190;background:#fff1f4;border-radius:99px;padding:5px 8px;font-weight:800}
+.quiz-panel{max-width:680px;margin:0 auto}
+.progress-line{height:7px;background:#f7e8eb;border-radius:99px;overflow:hidden;margin:3px 0 13px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#f4a0b5,#e9789a);border-radius:99px;transition:width .3s}
+.progress-meta{display:flex;justify-content:space-between;gap:10px;color:#a18d96;font-size:12px;font-weight:700;margin-bottom:30px}
+.progress-meta span:last-child{max-width:52%;text-align:right;overflow-wrap:anywhere}
+.question-emoji{font-size:32px;text-align:center;margin:7px 0}
+.question-title{text-align:center;font-size:clamp(23px,5vw,31px);line-height:1.45;margin:8px 0}
+.question-hint{text-align:center;color:var(--muted);font-size:13px;margin:8px 0 24px}
+.answer-input{
+  display:block;width:100%;border:1.5px solid #f0dfe3;border-radius:16px;background:#fff;
+  padding:17px 18px;color:var(--ink);font-size:17px;min-height:58px;transition:border .2s,box-shadow .2s;
+}
+.answer-input:focus{border-color:#ef9db2;box-shadow:0 0 0 4px rgba(239,157,178,.13);outline:0}
+.input-meta{display:flex;justify-content:space-between;font-size:11px;color:#ad9ba2;margin:8px 3px 0}
+.quiz-actions{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-top:25px}
+.quiz-actions-right{display:flex;gap:9px}
+.result-panel{max-width:760px;margin:0 auto}
+.result-top{text-align:center}
+.result-top .emoji{font-size:34px}
+.result-top h2{font-size:clamp(26px,5vw,36px);margin:8px 0}
+.result-top p{color:var(--muted);font-size:13px;margin:0 0 22px}
+.roast-box{display:flex;gap:11px;align-items:flex-start;background:#fff5df;border:1px solid #fae8bf;padding:13px 15px;border-radius:16px;font-size:13px;line-height:1.7;margin:0 0 18px}
+.roast-box strong{white-space:nowrap;color:#a9762c}
+.version-tabs{display:flex;justify-content:center;gap:8px;margin:15px 0 17px}
+.tab-btn{border:1px solid var(--line);background:#fff;color:#9a858e;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:800}
+.tab-btn.active{background:#ffe8ed;border-color:#f4c6d1;color:#bd617c}
+.story-paper{
+  background:linear-gradient(180deg,#fffefa,#fffdf8);border:1px solid #f1e7d7;border-radius:20px;
+  padding:clamp(20px,5vw,35px);min-height:180px;box-shadow:inset 0 0 25px rgba(180,144,96,.04);
+  font-size:clamp(16px,3.7vw,19px);line-height:2.05;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.story-paper .editable{
+  color:#d75f83;background:#fff0f4;border-bottom:1px dashed #e58aa3;border-radius:5px;
+  padding:0 3px;cursor:pointer;font-weight:800;transition:background .15s;
+}
+.story-paper .editable:hover{background:#ffe0e9}
+.story-help{text-align:center;color:#a8959d;font-size:11px;margin:10px 0 0}
+.result-actions{display:none;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:22px}
+.result-actions.show{display:flex}
+.action-btn{border:1px solid var(--line);background:#fff;color:#806b75;border-radius:13px;padding:11px 14px;font-size:13px;font-weight:800}
+.action-btn:hover{background:#fff4f6}
+.action-btn.emphasis{background:#fff0f4;border-color:#f5d2dc;color:#c45f7c}
+.score-card{display:none;margin-top:16px;background:#f2fbf6;border:1px solid #d8eee2;padding:16px;border-radius:16px;text-align:center}
+.score-card.show{display:block}
+.score-number{font-size:30px;font-weight:950;color:#4c9b73}
+.score-card p{font-size:12px;color:#688b78;margin:5px 0 0}
+.prank-box{display:none;margin-top:17px;background:#f5f0ff;border:1px solid #e4dafa;border-radius:17px;padding:17px;text-align:center}
+.prank-box.show{display:block;animation:rise .25s ease}
+.prank-box h3{margin:0 0 7px;font-size:18px}
+.prank-box p{font-size:13px;color:#786b8f;line-height:1.7;margin:0 0 13px}
+.envelope{
+  width:86px;height:62px;margin:8px auto 12px;position:relative;background:#f6bdca;border-radius:8px;
+  box-shadow:0 8px 18px rgba(198,113,136,.2);display:grid;place-items:center;font-size:25px;
+}
+.envelope:before{content:"";position:absolute;inset:0;background:#f9d3dc;clip-path:polygon(0 0,50% 55%,100% 0);border-radius:8px 8px 0 0}
+.envelope span{position:relative;z-index:1;margin-top:18px}
+.modal-backdrop{
+  display:none;position:fixed;inset:0;background:rgba(65,42,54,.32);z-index:20;
+  align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(5px);
+}
+.modal-backdrop.show{display:flex}
+.modal-card{width:min(100%,520px);max-height:min(85vh,720px);overflow:auto;background:#fffaf7;border-radius:24px;padding:23px;box-shadow:0 22px 70px rgba(56,31,43,.25);animation:rise .25s ease}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.modal-head h3{margin:0;font-size:21px}
+.close-btn{border:0;background:#f7e9ec;color:#9e7582;border-radius:50%;width:34px;height:34px;font-size:19px}
+.modal-label{display:block;font-size:12px;font-weight:800;color:#947f88;margin:12px 0 6px}
+.modal-input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;background:#fff;color:var(--ink)}
+.saved-story{background:#fff;border:1px solid var(--line);padding:14px;border-radius:15px;margin:10px 0}
+.saved-story h4{margin:0 0 5px;font-size:14px}
+.saved-story p{font-size:12px;color:#806f77;line-height:1.7;margin:0 0 10px;max-height:90px;overflow:auto}
+.saved-meta{font-size:10px;color:#b09ca4;margin-bottom:9px}
+.toast{
+  position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,15px);
+  background:#51434a;color:#fff;padding:11px 16px;border-radius:99px;font-size:13px;z-index:40;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 22px #54374333;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.footer{text-align:center;color:#b29fa6;font-size:11px;margin:25px 0 0}
+.heart-particle{position:fixed;top:-30px;z-index:50;pointer-events:none;animation:heartFall linear forwards;font-size:18px}
+@keyframes heartFall{to{transform:translateY(110vh) rotate(420deg);opacity:0}}
+@media(max-width:560px){
+  .topbar{width:min(100% - 24px,960px);padding-top:13px}
+  main{width:min(100% - 22px,860px);padding-top:13px}
+  .hero{padding-top:32px}
+  .mode-grid{grid-template-columns:1fr}
+  .script-grid{grid-template-columns:1fr}
+  .script-card{min-height:125px}
+  .mode-card{min-height:122px}
+  .mode-card.secret{grid-column:auto}
+  .panel{border-radius:22px;padding:20px 16px}
+  .quiz-actions{align-items:stretch}
+  .quiz-actions-right{flex:1;justify-content:flex-end}
+  .quiz-actions button{padding:12px 14px}
+  .top-actions .small-btn{padding:8px 10px}
+  .brand{font-size:13px}
+}
+@media(max-width:360px){
+  .brand-mark{width:30px;height:30px}
+  .small-btn{font-size:11px}
+  .action-btn{flex:1 1 42%;padding:11px 8px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand" id="brandTitle" title="悄悄点我五次，也许有惊喜"><span class="brand-mark">✦</span><span>小小互动剧场</span></div>
+  <div class="top-actions">
+    <button class="small-btn" id="soundBtn" type="button">♫ 音效：开</button>
+    <button class="small-btn" id="homeBtn" type="button">回到首页</button>
+  </div>
+</header>
+
+<main>
+  <section class="view active" id="homeView">
+    <div class="hero">
+      <div class="eyebrow">✧ 一场小小的双向脑洞实验 ✧</div>
+      <h1 id="easterTitle">帮我把这段话补完</h1>
+      <p>我准备了几种不同的剧本。你负责随便回答，我负责把你的答案变成一段故事。<br>认真玩会有惊喜，乱填也完全可以。</p>
+      <div class="hero-doodle">💌 ✨ 🌷</div>
+      <div class="hero-buttons">
+        <button class="primary" id="startBtn" type="button">开始玩玩看　→</button>
+        <button class="secondary" id="resumeBtn" type="button" hidden>继续上次的故事</button>
+        <button class="ghost" id="favoritesBtn" type="button">♡ 我的收藏</button>
+      </div>
+      <div class="note">不用想太久，第一反应往往最好玩。</div>
+    </div>
+    <div class="footer">Made with a little bit of mischief and a lot of sweetness ♡</div>
+  </section>
+
+  <section class="view" id="modeView">
+    <div class="panel">
+      <div class="section-head">
+        <div class="eyebrow">STEP 01 / 选择故事类型</div>
+        <h2>今天想玩哪一种？</h2>
+        <p>每种剧本的问题都不一样，最后生成的故事也不一样。</p>
+      </div>
+      <div class="mode-grid" id="modeGrid"></div>
+      <div style="text-align:center;margin-top:20px"><button class="ghost" id="modeBackBtn" type="button">← 返回首页</button></div>
+    </div>
+  </section>
+
+  <section class="view" id="scriptView">
+    <div class="panel">
+      <div class="section-head">
+        <div class="eyebrow">STEP 02 / 挑选具体剧本</div>
+        <h2 id="scriptHeading">这个模式里，想玩哪一篇？</h2>
+        <p id="scriptIntro">同一种模式也准备了不同故事线，选一个你最想体验的。</p>
+      </div>
+      <div class="script-grid" id="scriptGrid"></div>
+      <div style="text-align:center;margin-top:20px"><button class="ghost" id="scriptBackBtn" type="button">← 返回模式选择</button></div>
+    </div>
+  </section>
+
+  <section class="view" id="quizView">
+    <div class="panel quiz-panel">
+      <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-meta"><span id="progressLabel">第 1 题 / 共 6 题</span><span id="modeLabel">搞笑剧本</span></div>
+      <div class="question-emoji" id="questionEmoji">🤔</div>
+      <h2 class="question-title" id="questionTitle">问题会显示在这里</h2>
+      <p class="question-hint" id="questionHint">随便回答就好</p>
+      <input class="answer-input" id="answerInput" type="text" maxlength="30" autocomplete="off" placeholder="把你的答案写在这里…">
+      <div class="input-meta"><span id="inputTip">最多 30 个字</span><span id="charCount">0 / 30</span></div>
+      <div class="quiz-actions">
+        <button class="ghost" id="prevBtn" type="button">← 上一步</button>
+        <div class="quiz-actions-right">
+          <button class="secondary" id="skipBtn" type="button">跳过</button>
+          <button class="primary" id="nextBtn" type="button">确定　→</button>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:14px;color:#b19da5;font-size:11px">按 Enter 也可以提交</div>
+    </div>
+  </section>
+
+  <section class="view" id="resultView">
+    <div class="panel result-panel">
+      <div class="result-top">
+        <div class="emoji" id="resultEmoji">💌</div>
+        <h2 id="resultHeading">你的故事已经写好了</h2>
+        <p id="resultSubheading">看看你的脑洞最后变成了什么。</p>
+      </div>
+      <div class="roast-box" id="roastBox"><strong>系统点评</strong><span id="roastText">正在分析你的脑洞……</span></div>
+      <div class="version-tabs">
+        <button class="tab-btn active" id="herTab" type="button">我的回答版</button>
+        <button class="tab-btn" id="standardTab" type="button">另一版标准答案</button>
+      </div>
+      <div class="story-paper" id="storyPaper" aria-live="polite"></div>
+      <div class="story-help" id="storyHelp">偷偷告诉你：点一下故事里粉色的词，就能修改它。</div>
+      <div class="score-card" id="scoreCard"><div>你对我的了解程度</div><div class="score-number" id="scoreNumber">0%</div><p id="scoreText">这只是一个好玩的默契指数，不是考试哦。</p></div>
+      <div class="prank-box" id="prankBox">
+        <h3>等等，你确定这是你想说的话吗？🤨</h3>
+        <p id="prankText">系统认真检查了一下，觉得这里面好像有点东西。</p>
+        <button class="secondary" id="prankEditBtn" type="button">好啦，我回去检查一下</button>
+        <button class="ghost" id="prankKeepBtn" type="button">我就要这样说！</button>
+      </div>
+      <div class="result-actions show" id="resultActions">
+        <button class="action-btn emphasis" id="editBtn" type="button">✎ 修改答案</button>
+        <button class="action-btn" id="prankBtn" type="button">🤨 反向整蛊</button>
+        <button class="action-btn" id="saveBtn" type="button">💌 收藏这份故事</button>
+        <button class="action-btn" id="copyBtn" type="button">↗ 复制故事</button>
+        <button class="action-btn" id="shareBtn" type="button">🔗 生成分享链接</button>
+        <button class="action-btn" id="shotBtn" type="button">📸 截图留念</button>
+        <button class="action-btn" id="againBtn" type="button">再玩一次</button>
+        <button class="action-btn" id="chooseAgainBtn" type="button">换一种剧本</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="favoritesView">
+    <div class="panel">
+      <div class="section-head">
+        <div class="eyebrow">YOUR LITTLE MEMORY BOX</div>
+        <h2>偷偷收藏的故事</h2>
+        <p>收藏只保存在当前设备的浏览器里。</p>
+      </div>
+      <div id="favoritesList"></div>
+      <div style="text-align:center;margin-top:20px"><button class="secondary" id="favoritesBackBtn" type="button">← 返回</button></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-head"><h3 id="modalTitle">收藏这份故事</h3><button class="close-btn" id="modalCloseBtn" type="button" aria-label="关闭">×</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const STORAGE_SESSION = "little_theatre_session_v2";
+  const STORAGE_FAVS = "little_theatre_favorites_v2";
+  const STORAGE_SECRET = "little_theatre_secret_unlocked";
+  const STORAGE_SOUND = "little_theatre_sound";
+  const safeGet = (key, fallback) => {
+    try { const value = localStorage.getItem(key); return value ? JSON.parse(value) : fallback; }
+    catch (_) { return fallback; }
+  };
+  const safeSet = (key, value) => {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (_) { showToast("浏览器暂时无法保存，但不影响继续玩。"); return false; }
+  };
+
+  const slot = (id, question, hint, placeholder, fallback, standard, expected) => ({
+    id, question, hint, placeholder, fallback, standard, expected: expected || []
+  });
+
+  const MODES = [
+    {
+      id:"funny", emoji:"🤣", title:"搞笑模式", desc:"看看你的脑洞能把故事带歪到哪里。", tag:"笑到失控",
+      slots:[
+        slot("animal","如果我突然变成一种动物，你觉得会是什么？","越离谱越好，别考虑我的感受。","比如：会飞的土豆", "一只偷到瓜子的仓鼠","一只圆滚滚的柯基"),
+        slot("object","如果我变成一件东西，最可能是什么？","可以是生活用品，也可以是奇怪的东西。","比如：会尖叫的拖鞋","一只会说话的电饭煲","一颗软乎乎的棉花糖"),
+        slot("place","我最适合在哪里做一件丢脸的事？","地点越具体，画面越清晰。","比如：超市收银台","超市冷冻区门口","电影院最后一排"),
+        slot("action","我最欠揍但又有点可爱的行为是什么？","请诚实作答，但注意人身安全。","比如：一本正经地胡说八道","一本正经地学鸡叫","偷偷把最后一块蛋糕吃掉"),
+        slot("trip","如果我们一起旅行，最可能发生什么？","想象一下最混乱的版本。","比如：迷路三小时","为了找厕所绕地球一圈","在景点门口研究哪家奶茶好喝"),
+        slot("title","给我起一个听起来很厉害的称号。","可以完全没有道理。","比如：宇宙级小笨蛋","银河系第一赖床冠军","人类迷惑行为观察员")
+      ],
+      template:"经过认真调查，我发现你眼中的我是一只「{animal}」，偶尔还会变成「{object}」。我最适合在「{place}」做出「{action}」这种惊天动地的事。要是我们一起旅行，大概会「{trip}」。最后，请记住我的新称号：「{title}」。",
+      roast:["你的想象力已经脱离地球引力了。","这份答案建议申请专利，普通人想不出来。","我怀疑你不是在回答问题，你是在偷偷写喜剧。"]
+    },
+    {
+      id:"sweet", emoji:"💕", title:"甜蜜模式", desc:"把一些小小的喜欢，认真地写成一封信。", tag:"甜度超标",
+      slots:[
+        slot("place","你最想和我一起去的地方是？","不一定要很远，重要的是一起。","比如：海边 / 某个小镇","有海风的小岛","海边的一家小咖啡馆"),
+        slot("thing","你最想和我一起完成的一件小事？","日常的小事也可以很浪漫。","比如：一起看日落","一起做一顿晚餐","一起看一场日落"),
+        slot("day","如果能和我慢慢度过一天，你想怎么安排？","从早到晚，随心写。","比如：睡到自然醒再去散步","赖床、吃饭、散步、看电影","睡到自然醒，然后慢慢散步"),
+        slot("time","你希望这样的日子持续多久？","大胆一点回答。","比如：很多很多年","一辈子","一辈子"),
+        slot("words","你最想让我听到的一句话是什么？","可以直接写给我。","比如：有你在就很好","别担心，我一直都在","今天也辛苦啦，有我陪你"),
+        slot("promise","你愿意给这段故事一个什么小小的约定？","不用很宏大，真诚就好。","比如：不开心要告诉我","再忙也记得好好吃饭","无论多忙，都要好好照顾自己")
+      ],
+      template:"如果可以，我想和你去「{place}」，一起完成「{thing}」。我们慢慢度过一天：{day}。我希望这样的日子能有「{time}」那么久，也想亲口对你说：「{words}」。最后，我们约好：「{promise}」。",
+      roast:["检测到甜度明显超标，建议搭配一杯温水。","这不是填空，这是在偷偷写情书吧。","系统已经把这份温柔加入今日份好心情。"]
+    },
+    {
+      id:"flirty", emoji:"🙈", title:"暧昧模式", desc:"有一点点试探，也有一点点心跳加速。", tag:"心跳加速",
+      slots:[
+        slot("moment","你觉得我在什么时候最有吸引力？","说一个具体的瞬间。","比如：认真做事的时候","认真听别人说话的时候","认真做事、眼睛发亮的时候"),
+        slot("reply","如果我突然发消息说“有点想你”，你会怎么回？","别害羞，第一反应就好。","比如：那你来找我呀","我也刚好在想你","那就见一面"),
+        slot("date","如果我们单独出去，你最想去哪里？","只选一个最想去的地方。","比如：夜市 / 海边 / 游乐园","晚上有灯光的海边","安静一点的海边"),
+        slot("gesture","你觉得什么小动作最容易让人心动？","一个很小的细节就够了。","比如：牵一下手","走路时轻轻牵手","不经意地牵住我的手"),
+        slot("line","你最想听到我对你说哪句话？","把这句话写下来。","比如：今天也想见你","其实我也很喜欢和你待在一起","我想把下次见面也安排上"),
+        slot("secret","如果我现在就在你面前，你最想做什么？","可以可爱一点，也可以大胆一点。","比如：先抱一下","假装镇定，然后笑出来","先给你一个抱抱")
+      ],
+      template:"我发现，你觉得我最有吸引力的时候是「{moment}」。如果我说想你，你会回答：「{reply}」。你想和我去「{date}」，也觉得「{gesture}」最让人心动。你最想听我说：「{line}」。所以现在，如果我就在你面前，你会「{secret}」吗？",
+      roast:["这份回答有点危险，心跳检测器开始闪灯了。","暧昧浓度：不低。建议当事人自行体会。","你确定这是随便填的？我怎么闻到一点点认真。"]
+    },
+    {
+      id:"prank", emoji:"🤪", title:"整蛊模式", desc:"不讲道理，只讲节目效果。", tag:"离谱挑战",
+      slots:[
+        slot("creature","如果你是外星人眼中的奇怪生物，你是什么？","请大胆发挥，科学暂时不管。","比如：长腿面包虫","会跳舞的紫色海胆","穿拖鞋的银河水母"),
+        slot("reason","你被外星人抓走的原因会是什么？","最好荒谬到无法反驳。","比如：偷吃他们的薯片","把他们的飞船当共享单车","在宇宙里问哪里有厕所"),
+        slot("show","参加选秀节目，你第一轮被淘汰的原因是？","评委可能会说得很委婉。","比如：唱歌像开水壶","跳舞像信号不好","表演时忘了自己来干嘛"),
+        slot("trade","如果要用一样东西交换我的联系方式，你会拿什么？","越不值钱越有灵魂。","比如：半包纸巾","一颗过期的薄荷糖","一张皱巴巴的优惠券"),
+        slot("power","如果获得一种没什么用的超能力，你想要什么？","注意，是没什么用的那种。","比如：让袜子自动消失","每次打喷嚏都变成猫叫","精准找到所有掉地上的米粒"),
+        slot("headline","给今天的你起一个新闻标题。","越像热搜越好。","比如：震惊！某人又饿了","某人靠一声叹气获得年度奖项","神秘人物因赖床错过早餐")
+      ],
+      template:"最新消息：一位「{creature}」因「{reason}」被外星人重点关注。此前，他/她参加选秀时，因为「{show}」遗憾离场。为了换取我的联系方式，竟然拿出了「{trade}」。据说他/她还有一种超能力：「{power}」。今日新闻标题是——「{headline}」。",
+      roast:["建议把这份答案交给喜剧编剧，别浪费了。","你的脑洞刚刚在银河系申请了户口。","外星人看完都沉默了三秒。"]
+    },
+    {
+      id:"chemistry", emoji:"🧩", title:"默契测试", desc:"猜猜我会怎么选，看看我们有没有一点心有灵犀。", tag:"默契挑战",
+      slots:[
+        slot("drink","你猜我最喜欢喝什么？","猜一个你觉得最像我的答案。","比如：奶茶 / 美式 / 果汁","奶茶","奶茶",["奶茶","珍珠奶茶"]),
+        slot("food","你猜我最喜欢吃什么？","凭你对我的印象来猜。","比如：火锅 / 烧烤 / 甜品","火锅","火锅",["火锅","麻辣火锅"]),
+        slot("color","你猜我最喜欢什么颜色？","不要想太复杂。","比如：粉色 / 蓝色 / 黑色","蓝色","蓝色",["蓝色","天蓝色"]),
+        slot("place","你猜我最想去哪里？","写一个城市、国家或风景都可以。","比如：海边 / 日本 / 云南","海边","海边",["海边","海岛"]),
+        slot("habit","你猜我最喜欢怎样放松？","下班后或者周末的理想状态。","比如：睡觉 / 看电影 / 出门玩","睡到自然醒","睡到自然醒",["睡觉","睡到自然醒","赖床"]),
+        slot("wish","你猜我最近最想实现的愿望是什么？","用一句短短的话写出来。","比如：好好休息 / 去旅行","去一次说走就走的旅行","去一次说走就走的旅行",["旅行","出去玩","旅游"])
+      ],
+      template:"我来看看你眼中的我：你猜我最喜欢喝「{drink}」，最喜欢吃「{food}」，最喜欢的颜色是「{color}」。你觉得我最想去「{place}」，最喜欢用「{habit}」来放松，最近最想实现的愿望是「{wish}」。",
+      roast:["默契不是靠猜对每一题，是靠慢慢了解对方。","不管分数怎样，你愿意认真猜就已经很可爱了。","系统正在偷偷记录这份用心。"],
+      chemistry:true
+    },
+    {
+      id:"heart", emoji:"🌙", title:"走心模式", desc:"留一点时间，说说最近的心情和未来的小愿望。", tag:"温柔时刻",
+      slots:[
+        slot("joy","最近有什么小事让你觉得开心？","再普通的小事也值得被记住。","比如：吃到喜欢的东西","今天的风刚刚好","有人记得我喜欢的小事","一顿热乎乎的饭"),
+        slot("wish","最近最想实现的一个愿望？","不用很伟大，属于你就好。","比如：好好休息一周","能有一段真正放松的时间","能有一段真正放松的时间"),
+        slot("comfort","难过或疲惫的时候，你希望别人怎么陪你？","可以是一个动作，也可以是一句话。","比如：安静陪着我","不追问，只是陪着我","不追问，只是安静陪着我"),
+        slot("self","如果能对未来的自己说一句话，你会说什么？","请对自己温柔一点。","比如：别忘了好好吃饭","你已经做得很好了","你已经做得很好了"),
+        slot("future","你希望以后我们的相处是什么样子？","写下你期待的关系。","比如：自在、坦诚、互相支持","自在、坦诚，也互相支持","自在、坦诚，也互相支持"),
+        slot("thanks","此刻最想感谢的一件事是什么？","认真想一想，也许就在身边。","比如：有人愿意倾听","有人愿意认真听我说话","有人愿意认真听我说话")
+      ],
+      template:"最近，让我觉得开心的小事是「{joy}」。我最想实现的愿望是「{wish}」。当我难过或疲惫时，希望有人可以「{comfort}」。我想对未来的自己说：「{self}」。也希望以后的我们可以「{future}」。最后，想认真说一声谢谢，因为「{thanks}」。",
+      roast:["这份回答值得被好好收藏，也值得被认真听见。","你愿意把心里的话说出来，本身就是很勇敢的事。","请记得，你也值得被温柔对待。"]
+    },
+    {
+      id:"secret", emoji:"💌", title:"只有你知道", desc:"一个偷偷准备的小剧本，建议认真玩到最后。", tag:"隐藏剧本", secret:true,
+      slots:[
+        slot("first","你第一次注意到我，是因为什么？","想起什么就写什么，不用修饰。","比如：说话的样子 / 一个笑容","你笑起来的样子","你笑起来的样子"),
+        slot("memory","到现在为止，你最喜欢我们之间的哪个瞬间？","一个小片段也可以。","比如：那次一起散步","一起散步时聊了很久","一起散步时聊了很久"),
+        slot("together","如果还有一个只属于我们的计划，你想做什么？","把它写成一个小约定。","比如：找一家新店吃饭","去一个没人催我们回家的地方","找一个周末去海边"),
+        slot("question","有什么话你其实一直想问我？","可以认真，也可以调皮。","比如：你有没有想过我？","你有没有一点点想我","你有没有一点点想我"),
+        slot("message","最后，你最想对我说什么？","这句话会放在故事最后。","比如：希望我们一直有话聊","希望我们一直有话聊","希望我们一直有话聊")
+      ],
+      template:"其实，我一直很好奇：你第一次注意到我，是因为「{first}」。你最喜欢我们之间的瞬间是「{memory}」。如果还有一个只属于我们的计划，你想「{together}」。你心里一直想问我的问题是：「{question}」。最后，你想对我说：「{message}」。其实，这些题目都是我想问你的。",
+      roast:["这个剧本没有标准答案，只有你愿不愿意说真心话。","隐藏剧情已触发。请认真接收这份小小的心意。","有些问题看起来像填空，其实是在等一个答案。"]
+    }
+  ];
+
+  const makeScript = (id, title, desc, emoji, slots, template, roast, extra={}) => ({
+    id, title, desc, emoji, slots, template, roast, chemistry:false, ...extra
+  });
+
+  // 每个大模式下面都有多条独立故事线；后续想加剧本，只需往对应数组里追加。
+  const SCRIPT_VARIANTS = {
+    funny: [
+      makeScript("roommates", "宇宙合租守则", "假设我们被分到同一间奇怪公寓，先制定一份离谱的合租规则。", "🏠", [
+        slot("role", "如果我们合租，你觉得我会担任什么职位？", "职位越不靠谱越好。", "比如：冰箱巡逻员", "冰箱夜间巡逻员", "首席气氛制造官"),
+        slot("rule", "这间公寓必须遵守的第一条奇怪规定是？", "最好让人看完一脸问号。", "比如：禁止和扫地机器人吵架", "每天必须给拖鞋开早会", "不开心的人可以优先挑零食"),
+        slot("appliance", "家里哪件电器最可能先被我们玩坏？", "想象一下事故现场。", "比如：会唱歌的电饭煲", "被迫唱情歌的电饭煲", "每天都在加班的咖啡机"),
+        slot("complaint", "邻居最可能因为什么来敲门投诉？", "请保持真实又离谱。", "比如：半夜笑太大声", "半夜举行枕头颁奖典礼", "我们把楼道当成了演唱会现场"),
+        slot("name", "给这间公寓取一个响亮的名字。", "最好听起来像个传奇组织。", "比如：人类迷惑行为基地", "快乐但不太正常公寓", "宇宙级快乐补给站")
+      ], "欢迎入住「{name}」！在这里，你将担任「{role}」。所有住户必须遵守一条铁律：「{rule}」。不过，家里的「{appliance}」可能已经快撑不住了。毕竟邻居昨天刚因为「{complaint}」来投诉。看来我们的合租生活，注定不会平静。", ["物业已经把这间公寓加入重点观察名单。", "建议邻居先准备耳塞，再考虑报警。"]),
+      makeScript("travel-chaos", "离谱旅行事故", "一起出门旅行，结果每一步都和计划不太一样。", "🧳", [
+        slot("destination", "这趟旅行我们决定去哪里？", "真实地点或虚构地点都可以。", "比如：月球 / 海边小镇", "会下彩虹雨的小岛", "一个有海风的小镇"),
+        slot("lost", "我们最可能因为什么迷路？", "请把责任分配得合理一点。", "比如：跟着一只猫走了", "相信了路边鸽子的眼神", "看错了地图还特别自信"),
+        slot("luggage", "你觉得我会带上一件什么没用但舍不得丢的东西？", "越奇怪越好。", "比如：三年前的电影票", "一只没有配对的袜子", "一颗说不清来历的小石头"),
+        slot("rescue", "发现迷路后，你会提出什么救援方案？", "不要太依赖导航。", "比如：问路边的狗", "原地开一场新闻发布会", "用零食吸引路人来救我们"),
+        slot("ending", "最后这趟旅行会以什么方式结束？", "给这场混乱一个结尾。", "比如：意外交到朋友", "我们决定给迷路路线起个名字", "虽然没去成景点，但笑了一整天")
+      ], "我们的目的地是「{destination}」，但刚出发没多久，就因为「{lost}」迷失了方向。更离谱的是，我的行李里居然装着「{luggage}」。你提出的救援方案是「{rescue}」。最终，这趟旅行以「{ending}」收尾。虽然计划全乱了，但好像也挺值得纪念。", ["导航软件：这锅我不背。", "旅行体验评分：路线混乱，快乐满分。"])
+    ],
+    sweet: [
+      makeScript("movie-ending", "恋爱电影片尾", "把你想象中的我们，剪成一部温柔电影。", "🎬", [
+        slot("movie", "如果我们的故事是一部电影，它叫什么名字？", "像电影海报标题那样写。", "比如：刚好遇见你", "刚好和你在一起", "平凡日子里的小幸运"),
+        slot("scene", "哪一个画面最适合当电影里的经典镜头？", "一个很小的瞬间也很好。", "比如：一起看日落", "并肩走路时偷偷笑", "一起看日落的那个傍晚"),
+        slot("music", "这个画面响起的背景音乐会是什么感觉？", "可以写歌名，也可以写氛围。", "比如：轻轻的钢琴曲", "很温柔的钢琴声", "一首听起来很安心的歌"),
+        slot("dialogue", "电影里你最想说的一句台词？", "就当镜头正对着你。", "比如：还好那天遇见你", "还好那天遇见了你", "以后也一起慢慢走吧"),
+        slot("ending", "你希望电影最后停在哪个画面？", "想一个让人会心一笑的结尾。", "比如：牵着手回家", "两个人牵着手慢慢回家", "我们约好了下次见面的日期")
+      ], "如果我们的故事是一部电影，它的名字叫《{movie}》。最想被记住的镜头，是「{scene}」，耳边响起「{music}」。在那个瞬间，我想听你说：「{dialogue}」。而电影的最后一个画面，我希望是「{ending}」。片尾字幕滚动很久，因为故事还没有结束。", ["这部电影不需要大场面，主角开心就够了。", "片尾曲请循环播放，暂时不要散场。"]),
+      makeScript("future-home", "未来生活计划书", "想象很久很久以后，普通的一天会是什么样子。", "🏡", [
+        slot("home", "你想象中我们会住在什么样的地方？", "房子不必很大，喜欢就好。", "比如：有阳台的小房子", "有阳台和很多绿植的小房子", "有阳光和一扇大窗户的家"),
+        slot("morning", "未来某个普通早晨，我们会怎么开始一天？", "描绘一个舒服的早晨。", "比如：一起做早餐", "慢慢醒来再一起做早餐", "一起吃一顿不赶时间的早餐"),
+        slot("habit", "你希望我们一直保留哪一个小习惯？", "越日常越珍贵。", "比如：睡前聊聊天", "睡前分享今天的小事", "每天留一点时间说说话"),
+        slot("comfort", "遇到不顺心的一天，你希望我们怎么互相照顾？", "写一个实际的小动作。", "比如：先抱抱再说", "先抱一抱，不急着讲道理", "给彼此一点耐心和拥抱"),
+        slot("tradition", "想把哪件小事变成每年的固定仪式？", "可以很小，但要有纪念感。", "比如：每年拍一张合照", "每年找一天重新约会", "每年一起去看一次海")
+      ], "我想象中的未来，是住在「{home}」里。早晨我们会「{morning}」，一直保留「{habit}」这个小习惯。遇到不顺心的日子，就「{comfort}」。每一年，我们还要记得「{tradition}」。原来幸福不一定是什么大事，也可以是这些重复了很多次的小日常。", ["未来计划书已保存，执行时间：慢慢来。", "幸福生活的关键词：一起、日常、别忘了吃饭。"])
+    ],
+    flirty: [
+      makeScript("heart-detective", "心动嫌疑调查", "系统怀疑有人偷偷心动，开始收集可疑证据。", "🕵️", [
+        slot("sign", "你觉得我做什么小动作时最可疑？", "可疑程度请如实填写。", "比如：突然对你笑", "看见你就忍不住笑", "说话时偷偷看你一眼"),
+        slot("moment", "哪个瞬间最容易让你心跳漏一拍？", "选一个具体场景。", "比如：并肩走路时", "靠近说悄悄话的时候", "不经意对视的那一秒"),
+        slot("message", "如果收到我的深夜消息，你最希望内容是什么？", "不需要太复杂。", "比如：睡了吗，想聊天", "突然想听你说说今天", "今天有一点想你"),
+        slot("excuse", "如果想约我见面，你会找什么可爱借口？", "可以拙劣一点。", "比如：有东西要给你", "想请你帮我挑一家店", "刚好路过，想见你一下"),
+        slot("secret", "这份心动证据最后会指向什么结论？", "大胆猜一下。", "比如：嫌疑人不止一个", "双方都需要进一步观察", "可能不是一个人的秘密")
+      ], "心动调查正式开始。证据一：你认为我「{sign}」时最可疑。证据二：在「{moment}」的瞬间，心跳最容易失控。你还希望收到这样的消息：「{message}」。为了见面，你准备使用的借口是「{excuse}」。综合以上证据，调查结论是：「{secret}」。本案暂不结案。", ["心动嫌疑人拒绝配合调查，但一直在笑。", "证据充分，建议当事人找个机会当面确认。"]),
+      makeScript("date-blindbox", "约会盲盒", "从第一眼到分别，把一场约会的细节都交给你安排。", "🎟️", [
+        slot("place", "这次约会的第一站，你想安排在哪里？", "选个能让人期待的地方。", "比如：夜市 / 游乐园", "有灯光的夜市", "可以慢慢散步的海边"),
+        slot("look", "你希望我穿什么风格出现？", "不用考虑衣柜里的现实问题。", "比如：白衬衫", "干净舒服的休闲装", "简单又好看的白衬衫"),
+        slot("activity", "见面后第一件想一起做的事？", "约会从一个小动作开始。", "比如：先去买饮料", "先去买两杯喜欢的饮料", "边走边找一家好吃的小店"),
+        slot("awkward", "约会中最可能出现什么可爱的小尴尬？", "尴尬也可以很浪漫。", "比如：同时说出同一句话", "两个人同时伸手拿同一块点心", "走错路还假装自己有计划"),
+        slot("goodbye", "分别时，你希望留下什么样的结尾？", "想象一下回家路上的心情。", "比如：期待下次见面", "走出几步又回头挥挥手", "已经开始期待下一次约会")
+      ], "这次约会的第一站是「{place}」，我会穿着「{look}」出现。见面后，我们先「{activity}」。中途可能会发生「{awkward}」的小插曲，但这反而会变成最可爱的回忆。分别时，我希望是「{goodbye}」。这盒约会盲盒，想再开一次。", ["本次约会满意度：还没结束就开始期待下一次。", "盲盒结果：拆到了心动，不支持退货。"])
+    ],
+    prank: [
+      makeScript("wanted", "今日热搜通缉令", "为你颁发一张完全没有法律效力的离谱通缉令。", "🚨", [
+        slot("codename", "你的江湖代号是什么？", "要有气势，但不一定有用。", "比如：奶茶终结者", "拖延症大队长", "宇宙第一摸鱼选手"),
+        slot("charge", "你最可能因为什么罪名上热搜？", "罪名越荒唐越好。", "比如：偷吃最后一块蛋糕", "把闹钟按到怀疑人生", "在严肃场合突然笑出声"),
+        slot("evidence", "警方掌握的关键证据是什么？", "请提供令人信服的证据。", "比如：嘴角还有奶油", "现场留下一串薯片碎屑", "手机里有十七个外卖收藏夹"),
+        slot("punishment", "最终判决会是什么奇怪惩罚？", "不要真的伤害任何人。", "比如：负责一周的快乐播报", "每天向大家讲一个冷笑话", "给所有人发一颗糖"),
+        slot("headline", "给这条新闻起个标题。", "要像热搜第一名。", "比如：震惊！某人又忘记吃饭", "某人因太可爱被要求冷静", "离谱！嫌疑人竟对镜头比耶")
+      ], "警方现发布通缉令：代号「{codename}」的嫌疑人，因「{charge}」引发关注。关键证据是「{evidence}」。经研究决定，最终惩罚为「{punishment}」。本案登上热搜，标题是：「{headline}」。如发现此人，请先递上一杯奶茶再联系有关部门。", ["通缉令已发布，但评论区全在求签名。", "嫌疑人拒不认错，并表示下次还敢。"]),
+      makeScript("island", "荒岛生存搭档", "如果我们流落荒岛，先看看谁会拖后腿。", "🏝️", [
+        slot("skill", "你觉得我在荒岛上能靠什么奇怪技能生存？", "请别选太正常的技能。", "比如：和椰子沟通", "凭直觉找到最好看的树枝", "用三分钟给石头取名字"),
+        slot("item", "你只能带一件东西，会选什么？", "最好是看上去没什么用的东西。", "比如：一只粉色拖鞋", "一面小镜子", "一包永远吃不完的饼干"),
+        slot("food", "我们第一顿饭最可能是什么？", "生存专家也会沉默的那种。", "比如：烤椰子配海风", "椰子味空气套餐", "努力抢救出来的几块饼干"),
+        slot("argument", "我们最可能为了什么事情吵起来？", "请保持友好。", "比如：谁负责捡树枝", "谁把最后一块饼干吃了", "到底先搭房子还是先找零食"),
+        slot("title", "给我们的荒岛纪录片起个名字。", "听起来要像年度大片。", "比如：两个人一座岛", "荒岛求生但不忘吃饭", "在岛上也要保持体面")
+      ], "假如我们流落荒岛，我可能靠「{skill}」活下来。你坚持只带「{item}」，于是第一顿饭变成了「{food}」。当然，我们还是为了「{argument}」争论了一会儿。最终，这段经历被拍成纪录片《{title}》。导演评价：求生能力一般，友情倒是挺顽强。", ["节目组表示：你们先别求生，先把零食分一下。", "这对搭档的最大优势：遇到困难会一起笑场。"])
+    ],
+    chemistry: [
+      makeScript("daily-guess", "你眼中的我", "从日常小习惯入手，看看你平时有没有认真观察。", "🔍", [
+        slot("mood", "你猜我心情不好时，最想先做什么？", "根据你对我的了解来猜。", "比如：一个人静静 / 找人聊天", "先安静待一会儿", "先安静待一会儿", ["安静", "一个人静静", "自己待一会儿"]),
+        slot("snack", "你猜我最容易被哪种小零食哄开心？", "写一个具体的食物。", "比如：薯片 / 巧克力", "巧克力", "巧克力", ["巧克力", "甜食"]),
+        slot("weather", "你觉得我最喜欢什么天气？", "想象我会选择哪种天气出门。", "比如：晴天 / 雨天 / 阴天", "有阳光但不太热的晴天", "晴天", ["晴天", "阳光", "有太阳"]),
+        slot("gift", "如果送我一个小礼物，你觉得什么最合适？", "不用贵重，重要的是心意。", "比如：手写卡片 / 小玩偶", "一张手写卡片", "手写卡片", ["卡片", "手写"]),
+        slot("weekend", "你猜我理想中的周末是什么节奏？", "慢慢来还是安排满满？", "比如：睡到自然醒再出门", "睡到自然醒再慢慢出门", "睡到自然醒", ["睡到自然醒", "赖床", "慢慢"])
+      ], "在你眼里，我心情不好时会想「{mood}」，容易被「{snack}」哄开心，最喜欢「{weather}」这样的天气。如果要送我礼物，你会选「{gift}」。而我理想中的周末，大概是「{weekend}」。看来你正在一点一点拼出你眼中的我。", ["观察报告已生成，记得以后继续更新版本。", "有没有猜中不是重点，你愿意了解才是重点。"], {chemistry:true}),
+      makeScript("swap-day", "如果我们互换一天", "交换身份一天，你会怎样体验我的日常？", "🔄", [
+        slot("wake", "醒来后，你会先做我的哪件日常小事？", "从早晨开始模拟。", "比如：先找手机", "先摸手机看看有没有消息", "先看看手机有没有消息"),
+        slot("food", "你会替我点什么午餐？", "猜猜我的口味。", "比如：番茄牛腩饭", "一份热乎乎的盖饭", "我爱吃的那份午餐"),
+        slot("place", "下午你会以我的身份偷偷去哪里？", "一个你觉得我会喜欢的地方。", "比如：书店 / 咖啡馆", "安静的咖啡馆", "我最喜欢的咖啡馆"),
+        slot("phrase", "你觉得我一天里最常说的一句话是什么？", "模仿一下我的语气。", "比如：等一下嘛", "等一下，我马上来", "等一下嘛"),
+        slot("reveal", "一天结束，你最想告诉我你发现了什么？", "用一句话总结这次交换。", "比如：原来你每天这么忙", "原来你也有很多小小的烦恼", "原来你的日常也藏着很多小事")
+      ], "如果我们互换一天，你醒来第一件事会「{wake}」，中午替我点「{food}」，下午再去「{place}」逛逛。你模仿我最常说的那句：「{phrase}」。一天结束后，你想告诉我：「{reveal}」。希望这次交换，让我们更懂彼此一点。", ["身份交换结束，请归还本人以及本人手机。", "体验报告：理解对方这件事，永远没有满分答案。"])
+    ],
+    heart: [
+      makeScript("soft-reset", "给疲惫的你", "给忙了一阵子的自己一个温柔的暂停键。", "☁️", [
+        slot("pause", "最近最想暂时放下的一件事是什么？", "可以诚实一点，不必逞强。", "比如：对所有事情都要求完美", "对自己太高的要求", "暂时放下那些不必要的压力"),
+        slot("quiet", "如果有半天完全属于你，你想怎么度过？", "不用考虑效率。", "比如：睡觉、散步、发呆", "睡到自然醒再去散散步", "睡到自然醒，慢慢散步"),
+        slot("voice", "你希望有人对你说哪句话？", "想听到什么就写什么。", "比如：你已经做得很好了", "你已经做得很好了", "今天辛苦了，不用什么都自己扛"),
+        slot("reward", "想给最近努力的自己什么奖励？", "小小的奖励就够了。", "比如：一顿喜欢的晚餐", "一顿热腾腾的喜欢的晚餐", "一份喜欢的甜品"),
+        slot("promise", "从今天开始，想答应自己一件什么事？", "请选一个能做到的小约定。", "比如：累了就好好休息", "累了就允许自己休息", "不再因为休息而感到内疚")
+      ], "最近，我最想放下的是「{pause}」。如果有半天只属于自己，我想「{quiet}」。也希望有人能认真告诉我：「{voice}」。我想给努力的自己一份「{reward}」，并且答应自己：「{promise}」。请记得，慢一点没有关系，你不需要每一天都表现得很好。", ["温柔提醒：休息不是奖励，是生活的一部分。", "今天的任务只有一个：对自己好一点。"]),
+      makeScript("future-letter", "写给一年后的自己", "现在写下的几句话，留给一年后的你打开。", "📮", [
+        slot("look", "希望一年后的自己，变成一个怎样的人？", "不是完美的人，是更舒服的自己。", "比如：更勇敢、更自在", "更自在也更勇敢的人", "更自在、更勇敢的人"),
+        slot("habit", "希望自己养成什么小习惯？", "从一件小事开始。", "比如：每天散步十分钟", "每天给自己一点独处时间", "每天留一点时间照顾自己"),
+        slot("goal", "这一年最想完成的一件事是什么？", "写下真正重要的那件事。", "比如：完成一个计划", "把一直想做的计划认真完成", "完成一直放在心里的计划"),
+        slot("keep", "无论发生什么，都希望自己不要丢掉什么？", "可以是一种品质或热爱。", "比如：好奇心 / 善良", "对生活的好奇心", "对生活的好奇心"),
+        slot("letter", "最后，想对一年后的自己说什么？", "把这句话留在信的末尾。", "比如：希望你过得开心", "希望你一直有好好生活", "希望你平安、开心，也仍然热爱生活")
+      ], "亲爱的一年后的我：希望那时的你已经成为「{look}」，也慢慢养成了「{habit}」的习惯。这一年，你最想完成的是「{goal}」。无论走到哪里，都别丢掉「{keep}」。最后，请记住现在的自己想对你说：「{letter}」。等你读到这封信时，希望你能为一路走来的自己感到骄傲。", ["这封信暂时寄存在这里，一年后的你记得回来看看。", "未来还没写完，但你已经在路上了。"])
+    ],
+    secret: [
+      makeScript("unsent-letter", "一封没寄出的信", "有些话也许平时不好意思说，就先放进这封信里。", "✉️", [
+        slot("greeting", "如果写一封信给我，你会用什么称呼开头？", "可以认真，也可以很可爱。", "比如：那个总让我笑的人", "那个有点特别的人", "亲爱的你"),
+        slot("first", "这封信的第一句话，你想写什么？", "不用铺垫，直接开始。", "比如：其实我有件事想说", "其实有些话我想了很久", "其实有些话我想了很久"),
+        slot("memory", "你最想在信里提起我们之间的哪个瞬间？", "写一个只有你记得的细节。", "比如：那次聊到很晚", "那次聊到忘记时间", "一起聊到很晚的那个晚上"),
+        slot("truth", "有什么真心话，你平时不太好意思说？", "这里没有标准答案。", "比如：和你聊天很开心", "和你在一起的时候很放松", "其实我很珍惜和你相处的时间"),
+        slot("ending", "信的最后，你想留下哪句话？", "把它当作真正的落款。", "比如：希望以后也有你", "希望以后也能一起创造回忆", "希望以后还有很多故事可以一起写")
+      ], "「{greeting}：」{first}。我一直记得「{memory}」那个瞬间。还有一句真心话，我平时不太好意思说出口：「{truth}」。写到这里，想把最后一句留给你：「{ending}」。这封信没有寄出地址，因为我希望有一天，可以亲口说给你听。", ["信封没有封口，等你决定什么时候交给对方。", "这不是告白考试，不需要满分，只需要真诚。"]),
+      makeScript("parallel-world", "我们的平行时空", "想象在另一个世界里，我们会以怎样的方式相遇。", "🌌", [
+        slot("meet", "在平行时空里，我们会在哪里第一次相遇？", "完全可以天马行空。", "比如：一间深夜书店", "一家下雨天的深夜书店", "一家刚好避雨的小店"),
+        slot("job", "那时的我们会从事什么奇怪职业？", "职业不必现实。", "比如：云朵修理师", "专门收集晚霞的人", "帮星星整理轨道的人"),
+        slot("routine", "那个世界里，我们最常一起做什么？", "选择一个重复的小日常。", "比如：散步看月亮", "下班后一起去看月亮", "一起慢慢走回家"),
+        slot("surprise", "有一天你会准备什么惊喜给我？", "可以小到一颗糖。", "比如：一张手绘地图", "一张写着秘密地点的小纸条", "一份只有我知道的小礼物"),
+        slot("vow", "无论在哪个时空，你都想保留什么？", "把最重要的东西写下来。", "比如：每次都认真打招呼", "每次相遇都认真说你好", "每次见面都好好珍惜")
+      ], "在另一个平行时空里，我们在「{meet}」第一次相遇。那时你是「{job}」，而我们最常一起「{routine}」。某天，你悄悄准备了「{surprise}」。即使时间线改变，我仍希望我们保留同一件事：「{vow}」。也许不同世界里，我们都会找到彼此。", ["平行时空管理局提示：该故事可能造成轻微心动。", "无论在哪个世界，都希望你能遇见温柔。"])
+    ]
+  };
+
+  function getScriptCatalog(modeId) {
+    const base = modeById(modeId);
+    if (!base) return [];
+    const classic = {
+      id:"classic", title:base.title + " · 经典篇", desc:"保留这个模式最初的玩法和问题。", emoji:base.emoji,
+      slots:base.slots, template:base.template, roast:base.roast, chemistry:base.chemistry
+    };
+    return [classic, ...(SCRIPT_VARIANTS[modeId] || [])];
+  }
+
+  const state = {
+    page:"home", modeId:null, scriptId:"classic", answers:{}, index:0, version:"her",
+    editing:false, sound:true, titleTaps:0, toastTimer:null, typeToken:0
+  };
+  const modeById = (id) => MODES.find(m => m.id === id);
+  const getMode = () => {
+    const base = modeById(state.modeId);
+    if (!base) return null;
+    const chosen = getScriptCatalog(state.modeId).find(item => item.id === state.scriptId) || getScriptCatalog(state.modeId)[0];
+    return {...base, ...chosen, mainTitle:base.title, scriptId:chosen.id, title:chosen.title};
+  };
+  let favorites = safeGet(STORAGE_FAVS, []);
+  if (!Array.isArray(favorites)) favorites = [];
+  state.sound = safeGet(STORAGE_SOUND, true) !== false;
+  let savedSession = safeGet(STORAGE_SESSION, null);
+
+  function showToast(message) {
+    const el = $("toast");
+    el.textContent = message;
+    el.classList.add("show");
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  function beep(freq=660, duration=.055) {
+    if (!state.sound) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = freq;
+      gain.gain.setValueAtTime(.035, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + duration);
+      oscillator.connect(gain); gain.connect(ctx.destination);
+      oscillator.start(); oscillator.stop(ctx.currentTime + duration);
+      oscillator.onended = () => ctx.close();
+    } catch (_) {}
+  }
+
+  function setView(name) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    const view = $(name + "View");
+    if (view) view.classList.add("active");
+    state.page = name;
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  function updateSoundButton() {
+    $("soundBtn").textContent = state.sound ? "♫ 音效：开" : "♫ 音效：关";
+    safeSet(STORAGE_SOUND, state.sound);
+  }
+
+  function saveProgress() {
+    if (!state.modeId) return;
+    safeSet(STORAGE_SESSION, {
+      modeId:state.modeId, scriptId:state.scriptId, answers:state.answers, index:state.index,
+      page:state.page, version:state.version, completed:state.page === "result"
+    });
+  }
+
+  function updateResumeButton() {
+    savedSession = safeGet(STORAGE_SESSION, null);
+    const valid = savedSession && modeById(savedSession.modeId);
+    $("resumeBtn").hidden = !valid;
+  }
+
+  function renderModes() {
+    const grid = $("modeGrid");
+    grid.textContent = "";
+    MODES.filter(m => !m.secret).forEach(mode => {
+      const card = document.createElement("button");
+      card.type = "button"; card.className = "mode-card";
+      const tag = document.createElement("span"); tag.className = "mode-tag"; tag.textContent = mode.tag;
+      const emoji = document.createElement("span"); emoji.className = "mode-emoji"; emoji.textContent = mode.emoji;
+      const title = document.createElement("span"); title.className = "mode-name"; title.textContent = mode.title;
+      const desc = document.createElement("span"); desc.className = "mode-desc"; desc.textContent = mode.desc;
+      card.append(tag,emoji,title,desc);
+      card.addEventListener("click", () => chooseMode(mode.id));
+      grid.append(card);
+    });
+    const secret = modeById("secret");
+    const unlocked = safeGet(STORAGE_SECRET, false) === true;
+    const card = document.createElement("button");
+    card.type = "button"; card.className = "mode-card secret" + (unlocked ? "" : " locked");
+    const tag = document.createElement("span"); tag.className = "mode-tag"; tag.textContent = unlocked ? "已解锁" : "🔒 隐藏";
+    const emoji = document.createElement("span"); emoji.className = "mode-emoji"; emoji.textContent = unlocked ? secret.emoji : "🔐";
+    const title = document.createElement("span"); title.className = "mode-name"; title.textContent = unlocked ? secret.title : "一个还没公开的剧本";
+    const desc = document.createElement("span"); desc.className = "mode-desc";
+    desc.textContent = unlocked ? secret.desc : "悄悄点击页面顶部的小星星图标五次，看看会发生什么。";
+    card.append(tag,emoji,title,desc);
+    card.addEventListener("click", () => {
+      if (!unlocked) { showToast("这个剧本还藏着呢，去点点左上角的小星星吧 ✨"); return; }
+      chooseMode("secret");
+    });
+    grid.append(card);
+  }
+
+  function chooseMode(id) {
+    const mode = modeById(id);
+    if (!mode) return;
+    if (mode.secret && safeGet(STORAGE_SECRET, false) !== true) {
+      showToast("这个隐藏剧本还没有解锁哦。"); return;
+    }
+    state.modeId = id;
+    renderScripts();
+    setView("script");
+    beep(690);
+  }
+
+  function renderScripts() {
+    const base = modeById(state.modeId);
+    if (!base) return;
+    const catalog = getScriptCatalog(state.modeId);
+    $("scriptHeading").textContent = base.emoji + " " + base.title + "：挑一个故事吧";
+    $("scriptIntro").textContent = "这个模式准备了 " + catalog.length + " 套不同剧本。选好之后，就会出现专属问题。";
+    const grid = $("scriptGrid");
+    grid.textContent = "";
+    catalog.forEach((script, index) => {
+      const card = document.createElement("button");
+      card.type = "button"; card.className = "script-card";
+      const icon = document.createElement("span"); icon.className = "script-icon"; icon.textContent = script.emoji || base.emoji;
+      const title = document.createElement("span"); title.className = "script-title"; title.textContent = script.title;
+      const desc = document.createElement("span"); desc.className = "script-desc"; desc.textContent = script.desc || "一套专属问题，生成一段不一样的故事。";
+      const count = document.createElement("span"); count.className = "script-count"; count.textContent = script.slots.length + " 个问题 · " + (index === 0 ? "经典剧本" : "特别篇");
+      card.append(icon,title,desc,count);
+      card.addEventListener("click", () => startMode(state.modeId, script.id));
+      grid.append(card);
+    });
+  }
+
+  function startMode(id, scriptId="classic") {
+    const mode = modeById(id);
+    if (!mode) return;
+    if (mode.secret && safeGet(STORAGE_SECRET, false) !== true) {
+      showToast("这个隐藏剧本还没有解锁哦。"); return;
+    }
+    state.modeId = id; state.scriptId = scriptId; state.answers = {}; state.index = 0; state.version = "her"; state.editing = false;
+    renderQuiz(); setView("quiz"); saveProgress(); beep(720);
+  }
+
+  function renderQuiz() {
+    const mode = getMode();
+    if (!mode) return;
+    const current = mode.slots[state.index];
+    const total = mode.slots.length;
+    $("progressFill").style.width = ((state.index + 1) / total * 100) + "%";
+    $("progressLabel").textContent = "第 " + (state.index + 1) + " 题 / 共 " + total + " 题";
+    $("modeLabel").textContent = mode.mainTitle + " · " + mode.title;
+    $("questionEmoji").textContent = mode.emoji;
+    $("questionTitle").textContent = current.question;
+    $("questionHint").textContent = current.hint;
+    $("answerInput").value = state.answers[current.id] || "";
+    $("answerInput").placeholder = current.placeholder;
+    $("charCount").textContent = $("answerInput").value.length + " / 30";
+    $("inputTip").textContent = state.editing ? "修改这一题，保存后回到故事" : "最多 30 个字";
+    $("prevBtn").textContent = state.editing ? "取消修改" : (state.index === 0 ? "← 返回剧本" : "← 上一步");
+    $("nextBtn").textContent = state.editing ? "保存修改 ✓" : (state.index === total - 1 ? "生成故事 ✨" : "确定　→");
+    $("skipBtn").hidden = state.editing;
+    saveProgress();
+    setTimeout(() => {
+      $("answerInput").focus({preventScroll:true});
+      $("answerInput").scrollIntoView({behavior:"smooth",block:"center"});
+    }, 120);
+  }
+
+  function submitAnswer(skip=false) {
+    const mode = getMode();
+    if (!mode) return;
+    const current = mode.slots[state.index];
+    const typed = $("answerInput").value.trim();
+    const value = (skip || !typed) ? current.fallback : typed.slice(0,30);
+    state.answers[current.id] = value;
+    if (state.editing) {
+      state.editing = false;
+      state.version = "her";
+      renderResult(false);
+      setView("result"); saveProgress(); beep(780); return;
+    }
+    if (state.index < mode.slots.length - 1) {
+      state.index++;
+      renderQuiz(); saveProgress(); beep(620); return;
+    }
+    state.version = "her";
+    renderResult(true);
+    setView("result"); saveProgress(); beep(820);
+  }
+
+  function buildParts(version="her") {
+    const mode = getMode();
+    if (!mode) return [];
+    const parts = [];
+    const regex = /\{([a-zA-Z0-9_]+)\}/g;
+    let last = 0, match;
+    while ((match = regex.exec(mode.template)) !== null) {
+      if (match.index > last) parts.push({text:mode.template.slice(last,match.index)});
+      const item = mode.slots.find(s => s.id === match[1]);
+      const val = version === "standard" ? (item ? item.standard : "") : ((state.answers[match[1]] || (item && item.fallback)) || "");
+      parts.push({text:"「" + val + "」",slotId:match[1]});
+      last = regex.lastIndex;
+    }
+    if (last < mode.template.length) parts.push({text:mode.template.slice(last)});
+    return parts;
+  }
+
+  function plainStory(version="her") {
+    return buildParts(version).map(p => p.text).join("");
+  }
+
+  function renderStory(animate=false) {
+    const paper = $("storyPaper");
+    const parts = buildParts(state.version);
+    const token = ++state.typeToken;
+    paper.textContent = "";
+    if (!animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      parts.forEach(part => {
+        if (part.slotId) {
+          const span = document.createElement("span");
+          span.className = "editable"; span.textContent = part.text; span.title = "点我修改这个答案";
+          span.addEventListener("click", () => editSlot(part.slotId));
+          paper.append(span);
+        } else paper.append(document.createTextNode(part.text));
+      });
+      $("resultActions").classList.add("show");
+      return;
+    }
+    $("resultActions").classList.remove("show");
+    let partIndex = 0, charIndex = 0, activeNode = null, activeSpan = null;
+    const tick = () => {
+      if (token !== state.typeToken) return;
+      if (partIndex >= parts.length) {
+        $("resultActions").classList.add("show");
+        $("storyHelp").textContent = "偷偷告诉你：点一下故事里粉色的词，就能修改它。";
+        return;
+      }
+      const part = parts[partIndex];
+      if (charIndex === 0) {
+        if (part.slotId) {
+          activeSpan = document.createElement("span");
+          activeSpan.className = "editable";
+          activeSpan.title = "点我修改这个答案";
+          activeSpan.addEventListener("click", () => editSlot(part.slotId));
+          paper.append(activeSpan); activeNode = activeSpan;
+        } else {
+          activeNode = document.createTextNode("");
+          paper.append(activeNode);
+        }
+      }
+      const char = part.text.charAt(charIndex);
+      if (activeSpan) activeSpan.textContent += char;
+      else activeNode.textContent += char;
+      charIndex++;
+      if (charIndex >= part.text.length) { partIndex++; charIndex = 0; activeNode = null; activeSpan = null; }
+      const delay = /[，。！？；：]/.test(char) ? 95 : 27;
+      setTimeout(tick, delay);
+    };
+    $("storyHelp").textContent = "正在把你的脑洞写成故事……";
+    tick();
+  }
+
+  function getRoast() {
+    const mode = getMode();
+    const all = Object.values(state.answers).join(" ");
+    const generic = [];
+    if (/不想|不知道|随便|没有/.test(all)) generic.push("你这回答也太随性了吧，系统差点不知道从哪里开始吐槽。");
+    if (/一辈子|永远|每天|一直/.test(all)) generic.push("检测到长期承诺关键词，系统已经开始播放粉红泡泡。");
+    if (/吃|奶茶|火锅|蛋糕|薯片|零食/.test(all)) generic.push("你是不是饿了？怎么每个答案都能拐到吃的。");
+    if (all.length > 90) generic.push("回答字数超出系统预期，看来今天的话匣子打开了。");
+    if (all.length < 18) generic.push("惜字如金型选手，看来神秘感被你拿捏了。");
+    return generic[0] || mode.roast[Math.floor(Math.random() * mode.roast.length)];
+  }
+
+  function calcChemistry() {
+    const mode = getMode();
+    if (!mode || !mode.chemistry) return null;
+    let score = 0;
+    mode.slots.forEach(item => {
+      const answer = (state.answers[item.id] || "").replace(/\s/g,"").toLowerCase();
+      const matched = item.expected.some(expected => {
+        const word = expected.replace(/\s/g,"").toLowerCase();
+        return answer === word || (answer.length >= 2 && (answer.includes(word) || word.includes(answer)));
+      });
+      if (matched) score++;
+    });
+    return Math.round(score / mode.slots.length * 100);
+  }
+
+  function renderResult(animate=false) {
+    const mode = getMode();
+    if (!mode) return;
+    $("resultEmoji").textContent = mode.emoji;
+    $("resultHeading").textContent = mode.secret ? "这份偷偷准备的故事，送给你" : "「" + mode.title + "」已经写好了";
+    $("resultSubheading").textContent = mode.secret ? "有些问题，其实一直想亲口问你。" : mode.mainTitle + " · " + mode.title + "，看看你的回答最后变成了什么。";
+    $("roastText").textContent = getRoast();
+    $("herTab").classList.toggle("active", state.version === "her");
+    $("standardTab").classList.toggle("active", state.version === "standard");
+    const score = calcChemistry();
+    $("scoreCard").classList.toggle("show", score !== null);
+    if (score !== null) {
+      $("scoreNumber").textContent = score + "%";
+      let comment = score >= 80 ? "哇，看来你真的有认真观察我！" : score >= 50 ? "有几题猜得很接近，继续了解就会越来越默契。" : "还有一些小秘密等着你慢慢发现。";
+      $("scoreText").textContent = comment + "（这只是好玩的默契指数哦）";
+    }
+    $("prankBox").classList.remove("show");
+    renderStory(animate);
+  }
+
+  function editSlot(id) {
+    const mode = getMode();
+    const index = mode.slots.findIndex(s => s.id === id);
+    if (index < 0) return;
+    state.index = index; state.editing = true;
+    renderQuiz(); setView("quiz"); beep(500);
+  }
+
+  function resumeSession() {
+    const session = safeGet(STORAGE_SESSION, null);
+    if (!session || !modeById(session.modeId)) { showToast("暂时没有可以继续的故事。"); return; }
+    state.modeId = session.modeId;
+    state.scriptId = getScriptCatalog(session.modeId).some(item => item.id === session.scriptId) ? session.scriptId : "classic";
+    state.answers = session.answers || {};
+    state.index = Math.min(session.index || 0, getMode().slots.length - 1);
+    state.version = session.version || "her";
+    state.editing = false;
+    if (session.completed) {
+      renderResult(false); setView("result");
+    } else {
+      renderQuiz(); setView("quiz");
+    }
+  }
+
+  function createShareUrl() {
+    const payload = {modeId:state.modeId, scriptId:state.scriptId, answers:state.answers};
+    return location.href.split("#")[0] + "#story=" + encodeURIComponent(JSON.stringify(payload));
+  }
+
+  async function copyText(text, success="已经复制到剪贴板啦！") {
+    try {
+      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+      else {
+        const area = document.createElement("textarea");
+        area.value = text; area.style.position = "fixed"; area.style.opacity = "0";
+        document.body.append(area); area.select();
+        const ok = document.execCommand("copy"); area.remove();
+        if (!ok) throw new Error("copy failed");
+      }
+      showToast(success); beep(760);
+    } catch (_) {
+      showToast("复制没有成功，可以长按文字手动复制。");
+    }
+  }
+
+  function openModal(title, contentBuilder) {
+    $("modalTitle").textContent = title;
+    const body = $("modalBody"); body.textContent = "";
+    contentBuilder(body);
+    $("modalBackdrop").classList.add("show");
+  }
+  function closeModal() { $("modalBackdrop").classList.remove("show"); }
+
+  function openSaveModal() {
+    const mode = getMode();
+    openModal("把这份故事收进信封 💌", body => {
+      const env = document.createElement("div"); env.className = "envelope"; env.innerHTML = "<span>♥</span>";
+      const caption = document.createElement("p"); caption.style.cssText = "text-align:center;color:#9b7f89;font-size:13px;line-height:1.7";
+      caption.textContent = "给这份小故事留个名字吧。它会被保存在这台设备里。";
+      const label = document.createElement("label"); label.className = "modal-label"; label.textContent = "故事落款 / 名字";
+      const input = document.createElement("input"); input.className = "modal-input"; input.maxLength = 24; input.placeholder = "比如：某个很普通但开心的晚上";
+      input.value = mode.title + "的小故事";
+      const save = document.createElement("button"); save.className = "primary"; save.style.cssText = "width:100%;margin-top:16px"; save.textContent = "封存这份故事";
+      save.addEventListener("click", () => {
+        const item = {id:Date.now().toString(36) + Math.random().toString(36).slice(2,6), title:input.value.trim() || mode.title + "的小故事", mode:mode.mainTitle + " / " + mode.title, date:new Date().toLocaleString("zh-CN"), story:plainStory("her")};
+        favorites.unshift(item); favorites = favorites.slice(0,30); safeSet(STORAGE_FAVS, favorites);
+        closeModal(); showToast("咔哒！这份故事已经装进信封啦。"); beep(880);
+      });
+      body.append(env,caption,label,input,save);
+    });
+  }
+
+  function renderFavorites() {
+    const list = $("favoritesList"); list.textContent = "";
+    if (!favorites.length) {
+      const empty = document.createElement("div"); empty.style.cssText = "text-align:center;padding:30px 10px;color:#a28f97";
+      empty.innerHTML = "<div style='font-size:36px;margin-bottom:10px'>📭</div><strong>这里还空空的</strong><p style='font-size:12px'>遇到喜欢的故事，记得把它装进信封。</p>";
+      list.append(empty); return;
+    }
+    favorites.forEach(item => {
+      const card = document.createElement("div"); card.className = "saved-story";
+      const title = document.createElement("h4"); title.textContent = "💌 " + item.title;
+      const meta = document.createElement("div"); meta.className = "saved-meta"; meta.textContent = (item.mode || "故事") + " · " + (item.date || "");
+      const story = document.createElement("p"); story.textContent = item.story;
+      const copy = document.createElement("button"); copy.className = "action-btn"; copy.textContent = "复制故事";
+      copy.addEventListener("click", () => copyText(item.story));
+      const del = document.createElement("button"); del.className = "action-btn"; del.style.marginLeft = "7px"; del.textContent = "删除";
+      del.addEventListener("click", () => {
+        favorites = favorites.filter(f => f.id !== item.id); safeSet(STORAGE_FAVS,favorites); renderFavorites(); showToast("这份收藏已删除。");
+      });
+      card.append(title,meta,story,copy,del); list.append(card);
+    });
+  }
+
+  function showFavorites() {
+    renderFavorites(); setView("favorites");
+  }
+
+  function triggerHearts() {
+    const emojis = ["💗","💖","💕","🌸","✨","💞"];
+    for (let i=0;i<28;i++) {
+      const heart = document.createElement("span");
+      heart.className = "heart-particle"; heart.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      heart.style.left = Math.random()*100 + "vw";
+      heart.style.animationDuration = (2.3 + Math.random()*2.3) + "s";
+      heart.style.animationDelay = (Math.random()*.7) + "s";
+      heart.style.fontSize = (15 + Math.random()*17) + "px";
+      document.body.append(heart); setTimeout(() => heart.remove(), 5600);
+    }
+  }
+
+  function handleSecretTap() {
+    state.titleTaps++;
+    if (state.titleTaps >= 5) {
+      state.titleTaps = 0;
+      safeSet(STORAGE_SECRET,true);
+      triggerHearts();
+      showToast("叮！你解锁了一个偷偷准备的剧本 💌");
+      renderModes();
+    }
+  }
+
+  function loadSharedStory() {
+    if (!location.hash.startsWith("#story=")) return false;
+    try {
+      const payload = JSON.parse(decodeURIComponent(location.hash.slice(7)));
+      const mode = modeById(payload.modeId);
+      if (!mode || !payload.answers || typeof payload.answers !== "object") return false;
+      const catalog = getScriptCatalog(mode.id);
+      const sharedScriptId = catalog.some(item => item.id === payload.scriptId) ? payload.scriptId : "classic";
+      const selectedScript = catalog.find(item => item.id === sharedScriptId) || catalog[0];
+      if (mode.secret) safeSet(STORAGE_SECRET,true);
+      state.modeId = mode.id; state.scriptId = selectedScript.id; state.answers = {};
+      selectedScript.slots.forEach(s => {
+        const raw = payload.answers[s.id];
+        state.answers[s.id] = typeof raw === "string" && raw.trim() ? raw.trim().slice(0,30) : s.fallback;
+      });
+      state.index = selectedScript.slots.length - 1; state.version = "her"; state.editing = false;
+      renderResult(false); setView("result");
+      showToast("收到一份分享来的小故事 ✨");
+      return true;
+    } catch (_) { return false; }
+  }
+
+  // Events
+  $("startBtn").addEventListener("click", () => { renderModes(); setView("mode"); beep(); });
+  $("resumeBtn").addEventListener("click", resumeSession);
+  $("favoritesBtn").addEventListener("click", showFavorites);
+  $("modeBackBtn").addEventListener("click", () => setView("home"));
+  $("scriptBackBtn").addEventListener("click", () => { renderModes(); setView("mode"); });
+  $("favoritesBackBtn").addEventListener("click", () => setView("home"));
+  $("homeBtn").addEventListener("click", () => { updateResumeButton(); setView("home"); });
+  $("brandTitle").addEventListener("click", handleSecretTap);
+  $("easterTitle").addEventListener("click", handleSecretTap);
+  $("soundBtn").addEventListener("click", () => { state.sound = !state.sound; updateSoundButton(); beep(700); });
+  $("answerInput").addEventListener("input", () => {
+    $("charCount").textContent = $("answerInput").value.length + " / 30";
+  });
+  $("answerInput").addEventListener("keydown", event => {
+    if (event.key === "Enter") { event.preventDefault(); submitAnswer(false); }
+  });
+  $("nextBtn").addEventListener("click", () => submitAnswer(false));
+  $("skipBtn").addEventListener("click", () => submitAnswer(true));
+  $("prevBtn").addEventListener("click", () => {
+    if (state.editing) {
+      state.editing = false; renderResult(false); setView("result"); return;
+    }
+    if (state.index > 0) { state.index--; renderQuiz(); saveProgress(); }
+    else { renderScripts(); setView("script"); }
+  });
+  $("herTab").addEventListener("click", () => { state.version="her"; renderResult(false); });
+  $("standardTab").addEventListener("click", () => { state.version="standard"; renderResult(false); });
+  $("editBtn").addEventListener("click", () => {
+    const mode = getMode(); if (mode) editSlot(mode.slots[mode.slots.length-1].id);
+  });
+  $("prankBtn").addEventListener("click", () => {
+    $("prankText").textContent = getRoast() + " 不过放心，你的答案没有对错。要不要再检查一次？";
+    $("prankBox").classList.add("show"); $("prankBox").scrollIntoView({behavior:"smooth",block:"nearest"}); beep(430);
+  });
+  $("prankEditBtn").addEventListener("click", () => {
+    const mode=getMode(); if(mode) editSlot(mode.slots[mode.slots.length-1].id);
+  });
+  $("prankKeepBtn").addEventListener("click", () => {
+    $("prankBox").classList.remove("show"); showToast("好好好，你说了算！这份脑洞正式通过。"); beep(900);
+  });
+  $("saveBtn").addEventListener("click", openSaveModal);
+  $("copyBtn").addEventListener("click", () => copyText(plainStory(state.version)));
+  $("shareBtn").addEventListener("click", () => {
+    const url = createShareUrl();
+    try { history.replaceState(null,"",url); } catch (_) {}
+    copyText(url,"分享链接已经复制，发给对方就能看到这份故事！");
+  });
+  $("shotBtn").addEventListener("click", () => showToast("把页面稍微往上滑一点，截下这份专属故事吧 📸"));
+  $("againBtn").addEventListener("click", () => startMode(state.modeId));
+  $("chooseAgainBtn").addEventListener("click", () => { renderModes(); setView("mode"); });
+  $("modalCloseBtn").addEventListener("click", closeModal);
+  $("modalBackdrop").addEventListener("click", event => { if (event.target === $("modalBackdrop")) closeModal(); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape") closeModal(); });
+
+  updateSoundButton();
+  updateResumeButton();
+  if (!loadSharedStory()) setView("home");
+})();
+</script>
+</body>
+</html>
