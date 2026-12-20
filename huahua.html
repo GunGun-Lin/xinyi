@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f8eee9" />
+  <title>把照片画成一幅画</title>
+  <style>
+    :root {
+      --ink: #403b3b;
+      --muted: #8d8180;
+      --paper: #fffaf6;
+      --rose: #d98f91;
+      --rose-deep: #bd747b;
+      --line: rgba(121, 89, 83, .14);
+      --shadow: 0 18px 55px rgba(112, 76, 70, .10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 8% 8%, rgba(255, 215, 215, .70), transparent 28rem),
+        radial-gradient(circle at 92% 15%, rgba(216, 229, 235, .68), transparent 30rem),
+        linear-gradient(145deg, #fbf0eb 0%, #fffaf4 48%, #f5eeee 100%);
+      padding: 34px 20px 48px;
+    }
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .page { width: min(1120px, 100%); margin: 0 auto; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 11px; color: #756461; font-size: 13px; letter-spacing: .12em; font-weight: 750; }
+    .brand-mark { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 12px; background: rgba(255,255,255,.68); box-shadow: 0 5px 15px rgba(115,80,72,.08); font-size: 19px; }
+    .local-note { color: #998d89; font-size: 12px; display: flex; align-items: center; gap: 7px; }
+    .local-note::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8eaf91; box-shadow: 0 0 0 4px rgba(142,175,145,.13); }
+    header { text-align: center; margin: 0 auto 28px; }
+    .eyebrow { color: var(--rose-deep); font-size: 11px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; margin-bottom: 10px; }
+    h1 { font-family: Georgia, "Songti SC", "STSong", serif; font-weight: 600; letter-spacing: .035em; font-size: clamp(32px, 5vw, 48px); margin: 0; color: #453b3b; }
+    .subtitle { color: #8d807e; font-size: 14px; margin: 12px 0 0; line-height: 1.7; }
+    .workspace { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 18px; align-items: stretch; }
+    .panel, .stage-card { border: 1px solid rgba(255,255,255,.78); background: rgba(255, 252, 249, .78); box-shadow: var(--shadow); backdrop-filter: blur(14px); border-radius: 23px; }
+    .panel { padding: 22px; }
+    .section-label { color: #927e7a; font-size: 11px; font-weight: 800; letter-spacing: .15em; margin: 0 0 13px; }
+    .upload-zone {
+      border: 1.5px dashed rgba(190, 125, 127, .48); border-radius: 17px; min-height: 156px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+      padding: 18px 14px; cursor: pointer; background: linear-gradient(145deg, rgba(255,244,241,.88), rgba(255,255,255,.64));
+      transition: .2s ease; outline: none;
+    }
+    .upload-zone:hover, .upload-zone.dragging, .upload-zone:focus-visible { border-color: var(--rose-deep); background: #fff5f2; transform: translateY(-1px); }
+    .upload-icon { font-size: 30px; margin-bottom: 8px; }
+    .upload-title { font-size: 14px; font-weight: 750; }
+    .upload-hint { font-size: 11px; color: #9a8e8a; margin-top: 7px; line-height: 1.6; }
+    #fileInput { display: none; }
+    .file-line { display: none; align-items: center; gap: 8px; margin-top: 11px; color: #8d7e79; font-size: 11px; min-width: 0; }
+    .file-line.show { display: flex; }
+    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .small-link { border: 0; padding: 3px 0; background: transparent; color: var(--rose-deep); cursor: pointer; font-size: 11px; white-space: nowrap; }
+    .divider { height: 1px; background: var(--line); margin: 20px 0; }
+    .styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .style-card { border: 1px solid rgba(151, 119, 111, .17); background: rgba(255,255,255,.63); color: #766966; border-radius: 13px; padding: 12px 5px 10px; cursor: pointer; transition: .18s ease; min-width: 0; }
+    .style-card:hover { transform: translateY(-2px); border-color: rgba(189,116,123,.48); }
+    .style-card.active { background: #fff0ed; border-color: #d99a9b; color: #9d5e64; box-shadow: inset 0 0 0 1px rgba(217,154,155,.16); }
+    .style-emoji { display: block; font-size: 23px; margin-bottom: 5px; }
+    .style-name { display: block; font-size: 11px; font-weight: 750; white-space: nowrap; }
+    .style-desc { display: block; font-size: 9px; color: #a59893; margin-top: 4px; white-space: nowrap; }
+    .control { margin-top: 19px; }
+    .control-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #716563; font-size: 12px; font-weight: 650; margin-bottom: 9px; }
+    .control-value { color: var(--rose-deep); font-variant-numeric: tabular-nums; }
+    input[type="range"] { display: block; width: 100%; accent-color: #c98085; cursor: pointer; }
+    .range-ends { display: flex; justify-content: space-between; color: #b0a39e; font-size: 10px; margin-top: 3px; }
+    .tip { color: #a29590; font-size: 11px; line-height: 1.7; margin: 17px 0 0; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 20px; }
+    .btn { border: 0; border-radius: 13px; padding: 12px 10px; cursor: pointer; font-size: 12px; font-weight: 750; transition: transform .18s, box-shadow .18s, opacity .18s; }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .42; cursor: not-allowed; }
+    .btn-primary { color: white; background: linear-gradient(135deg, #d99798, #bd777e); box-shadow: 0 8px 18px rgba(189,116,126,.22); }
+    .btn-primary:hover:not(:disabled) { box-shadow: 0 11px 22px rgba(189,116,126,.30); transform: translateY(-1px); }
+    .btn-secondary { background: #f4eae6; color: #876e69; }
+    .btn-secondary:hover:not(:disabled) { background: #efe0db; }
+    .stage-card { padding: 18px; min-height: 590px; display: flex; flex-direction: column; }
+    .stage-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 2px 3px 14px; }
+    .stage-title { font-size: 13px; font-weight: 800; color: #635653; }
+    .stage-meta { color: #a1948f; font-size: 10px; }
+    .canvas-wrap { flex: 1; min-height: 480px; display: grid; place-items: center; position: relative; overflow: hidden; border-radius: 16px; background-color: #f0eae4; background-image: radial-gradient(rgba(129,105,98,.10) .7px, transparent .7px); background-size: 12px 12px; }
+    .placeholder { text-align: center; padding: 30px 18px; color: #9e918c; }
+    .placeholder-art { width: 112px; height: 112px; border-radius: 50%; margin: 0 auto 17px; display: grid; place-items: center; font-size: 43px; background: linear-gradient(145deg, #fff8f2, #f3e3df); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 12px 25px rgba(112,76,70,.07); }
+    .placeholder strong { display: block; color: #756764; font-size: 14px; margin-bottom: 7px; }
+    .placeholder span { font-size: 11px; line-height: 1.7; }
+    #resultCanvas { display: none; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; box-shadow: 0 12px 35px rgba(57,43,39,.20); background: #fff; }
+    .compare-tag { position: absolute; top: 13px; left: 13px; padding: 6px 10px; border-radius: 30px; background: rgba(58,48,46,.72); color: #fff; font-size: 10px; letter-spacing: .04em; display: none; }
+    .progress-area { padding: 14px 3px 0; }
+    .progress-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #9a8984; font-size: 10px; margin-bottom: 7px; }
+    .progress-meta strong { color: #b8757b; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .progress-track { height: 6px; border-radius: 20px; background: #eee3df; overflow: hidden; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #e7b0a9, #bd777e); transition: width .12s linear; }
+    .bottom-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 3px 0; }
+    .stage-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 7px; }
+    .stage-actions .compare-btn { padding: 8px 10px; }
+    .speed-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .speed-option { border: 1px solid rgba(163,126,119,.2); border-radius: 10px; padding: 8px 5px; background: rgba(255,255,255,.66); color: #8b7771; font-size: 11px; font-weight: 750; cursor: pointer; transition: .18s ease; }
+    .speed-option.active { background: #f8e9e6; border-color: #d9a3a0; color: #a65f66; box-shadow: inset 0 0 0 1px rgba(217,163,160,.14); }
+    .brush-cursor { position: absolute; z-index: 3; display: none; left: 0; top: 0; transform: translate(-18%, -82%) rotate(-24deg); pointer-events: none; font-size: 25px; filter: drop-shadow(0 2px 2px rgba(52,35,30,.3)); will-change: left, top; }
+    .stage-card:fullscreen { width: 100vw; height: 100vh; min-height: 0; border-radius: 0; padding: 22px; background: #f8f0eb; display: flex; }
+    .stage-card:fullscreen .canvas-wrap { min-height: 0; }
+    .stage-card:fullscreen #resultCanvas { max-height: calc(100vh - 170px); }
+    .stage-card:fullscreen .stage-head, .stage-card:fullscreen .progress-area, .stage-card:fullscreen .bottom-row { flex-shrink: 0; }
+    .stage-card:fullscreen .stage-actions { gap: 10px; }
+    .fullscreen-btn { min-width: 92px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+    @media (max-width: 560px) {
+      .bottom-row { align-items: flex-start; flex-direction: column; }
+      .stage-actions { width: 100%; justify-content: flex-start; }
+      .stage-actions .compare-btn { flex: 1; }
+    }
+    .status { color: #a0928d; font-size: 10px; min-height: 15px; }
+    .status.error { color: #b65c65; }
+    .compare-btn { border: 1px solid rgba(163,126,119,.23); background: rgba(255,255,255,.7); color: #8a7470; border-radius: 30px; padding: 8px 13px; font-size: 10px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .compare-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .compare-btn.active { background: #f8e9e6; color: #a65f66; border-color: #e0b6b4; }
+    footer { text-align: center; color: #aa9d98; font-size: 10px; line-height: 1.8; margin-top: 22px; }
+    .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid rgba(189,116,123,.25); border-top-color: #bd747b; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; margin-right: 6px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* 作品信息、扩展工具与弹窗 */
+    .field-input, .field-select {
+      width: 100%; border: 1px solid rgba(163,126,119,.22); border-radius: 11px;
+      padding: 10px 11px; color: #665854; background: rgba(255,255,255,.78); outline: none;
+      font-size: 13px; min-width: 0;
+    }
+    .field-input:focus, .field-select:focus { border-color: #d39a9b; box-shadow: 0 0 0 3px rgba(211,154,155,.13); }
+    .field-label { display:block; color:#8d7b76; font-size:11px; margin:0 0 7px; font-weight:700; }
+    .field-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .outline-btn { border:1px solid rgba(163,126,119,.22); border-radius:11px; padding:9px 11px; background:rgba(255,255,255,.64); color:#8a7470; font-size:11px; font-weight:750; cursor:pointer; }
+    .outline-btn:hover:not(:disabled) { background:#fff4f1; border-color:#d9a3a0; }
+    .outline-btn:disabled { opacity:.4; cursor:not-allowed; }
+    .tool-row { display:flex; gap:8px; margin-top:10px; }
+    .tool-row > * { flex:1; min-width:0; }
+    .styles { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .style-card { min-height:82px; }
+    .progress-track { position:relative; }
+    .timeline-input { position:absolute; inset:-7px 0; width:100%; height:20px; margin:0; opacity:.88; cursor:pointer; accent-color:#bd777e; background:transparent; }
+    .timeline-input:disabled { opacity:0; pointer-events:none; }
+    .timeline-hint { display:flex; justify-content:space-between; color:#ad9e98; font-size:9px; margin-top:5px; }
+    .phase-steps { display:flex; gap:5px; margin:0 3px 11px; }
+    .phase-step { height:3px; flex:1; border-radius:8px; background:#eadfda; transition:background .25s ease; }
+    .phase-step.done, .phase-step.active { background:linear-gradient(90deg,#e5b4ac,#bd777e); }
+    .reveal-caption { position:absolute; z-index:4; left:50%; bottom:18px; transform:translate(-50%,12px); padding:9px 14px; border-radius:30px; background:rgba(59,48,46,.76); color:white; font-size:11px; letter-spacing:.08em; opacity:0; pointer-events:none; transition:opacity .6s, transform .6s; white-space:nowrap; }
+    .stage-card.finished .reveal-caption { opacity:1; transform:translate(-50%,0); }
+    .stage-card.finished #resultCanvas { animation: artworkReveal .85s cubic-bezier(.2,.75,.25,1) both; }
+    @keyframes artworkReveal { from { opacity:.55; transform:scale(.975); filter:blur(3px); } to { opacity:1; transform:scale(1); filter:blur(0); } }
+    .gallery-modal, .crop-modal { position:fixed; inset:0; z-index:30; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(47,39,38,.48); backdrop-filter:blur(8px); }
+    .gallery-modal.open, .crop-modal.open { display:flex; }
+    .modal-card { width:min(860px,100%); max-height:min(88vh,900px); overflow:auto; border:1px solid rgba(255,255,255,.8); border-radius:22px; background:#fffaf6; box-shadow:0 24px 80px rgba(43,33,31,.25); padding:20px; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:14px; }
+    .modal-title { font-family:Georgia,"Songti SC",serif; color:#493e3b; font-size:22px; }
+    .modal-close { border:0; width:34px; height:34px; border-radius:50%; background:#f3e8e3; color:#866e68; cursor:pointer; font-size:18px; }
+    .gallery-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+    .gallery-item { overflow:hidden; border:1px solid rgba(163,126,119,.16); border-radius:14px; background:#fff; }
+    .gallery-item img { display:block; width:100%; aspect-ratio:1/1; object-fit:contain; background:#f0eae4; }
+    .gallery-item-info { padding:9px; }
+    .gallery-item-title { font-size:11px; font-weight:750; color:#655753; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .gallery-item-date { color:#a49690; font-size:9px; margin-top:4px; }
+    .gallery-item-actions { display:flex; gap:6px; margin-top:8px; }
+    .gallery-item-actions button { flex:1; padding:7px 4px; border:0; border-radius:8px; color:#886e69; background:#f5ebe6; font-size:10px; cursor:pointer; }
+    .gallery-empty { padding:42px 15px; text-align:center; color:#9b8d87; font-size:13px; line-height:1.8; }
+    .crop-stage { position:relative; width:100%; max-height:62vh; display:grid; place-items:center; overflow:hidden; border-radius:14px; background:#eae2dc; }
+    #cropCanvas { display:block; max-width:100%; max-height:62vh; width:auto; height:auto; touch-action:none; cursor:crosshair; }
+    .crop-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:14px; }
+    .crop-ratios { display:flex; gap:6px; flex-wrap:wrap; }
+    .crop-ratios button { border:1px solid rgba(163,126,119,.2); border-radius:9px; padding:8px 10px; background:#fff; color:#8a7470; font-size:11px; cursor:pointer; }
+    .crop-ratios button.active { background:#f8e9e6; border-color:#d9a3a0; color:#a65f66; }
+    .frame-preview { padding:12px; border-radius:12px; background:linear-gradient(145deg,#f4eae4,#fff); }
+    .frame-note { color:#a0928d; font-size:10px; line-height:1.6; margin-top:7px; }
+    .btn-small { padding:9px 10px; font-size:11px; }
+    .stage-card:fullscreen .phase-steps { margin-bottom:16px; }
+    .stage-card:fullscreen .stage-title { font-size:16px; }
+    .stage-card:fullscreen .stage-meta { font-size:12px; }
+    .stage-card:fullscreen .reveal-caption { bottom:25px; }
+    @media (max-width:560px) {
+      .field-grid { grid-template-columns:1fr; }
+      .modal-card { padding:15px; border-radius:17px; }
+      .gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .crop-controls { align-items:stretch; }
+      .crop-controls > .tool-row { width:100%; }
+      .timeline-hint { font-size:8px; }
+    }
+    @media (max-width: 820px) {
+      body { padding: 22px 14px 35px; }
+      .workspace { grid-template-columns: 1fr; }
+      .panel { order: 1; }
+      .stage-card { order: 2; min-height: 440px; }
+      .canvas-wrap { min-height: 340px; }
+      .topline { margin-bottom: 22px; }
+    }
+    @media (max-width: 440px) {
+      body { padding: 16px 10px 28px; }
+      header { margin-bottom: 20px; }
+      .subtitle { font-size: 12px; }
+      .panel { padding: 17px; border-radius: 19px; }
+      .stage-card { padding: 12px; border-radius: 19px; min-height: 380px; }
+      .canvas-wrap { min-height: 280px; }
+      .local-note { font-size: 10px; }
+      .brand { font-size: 11px; }
+      .style-card { padding-left: 2px; padding-right: 2px; }
+      .style-desc { font-size: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topline">
+      <div class="brand"><span class="brand-mark">✎</span><span>小小画室 · PHOTO TO ART</span></div>
+      <div class="local-note">本地处理 · 实时观看绘制</div>
+    </div>
+
+    <header>
+      <div class="eyebrow">A LITTLE TOUCH OF ART</div>
+      <h1>把照片，画成一幅画</h1>
+      <p class="subtitle">上传一张喜欢的照片，看着画笔一笔一笔把它慢慢画出来。</p>
+    </header>
+
+    <section class="workspace">
+      <aside class="panel">
+        <p class="section-label">01 / 上传照片</p>
+        <label class="upload-zone" id="uploadZone" for="fileInput" tabindex="0" role="button" aria-label="选择图片">
+          <span class="upload-icon">🖼️</span>
+          <span class="upload-title">点击选择，或把图片拖到这里</span>
+          <span class="upload-hint">支持 JPG、PNG、WebP<br>建议使用清晰、光线充足的照片</span>
+        </label>
+        <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" />
+        <div class="file-line" id="fileLine"><span>📎</span><span class="file-name" id="fileName"></span><button class="small-link" id="replaceBtn" type="button">重新选择</button></div>
+        <div class="tool-row"><button class="outline-btn" id="cropBtn" type="button" disabled>▣ 调整构图 / 裁剪</button><button class="outline-btn" id="galleryBtn" type="button">▤ 我的作品馆</button></div>
+
+        <div class="divider"></div>
+        <p class="section-label">02 / 选择画风</p>
+        <div class="styles" id="styles">
+          <button class="style-card active" type="button" data-style="pencil" aria-pressed="true"><span class="style-emoji">✏️</span><span class="style-name">铅笔素描</span><span class="style-desc">细腻黑白</span></button>
+          <button class="style-card" type="button" data-style="charcoal" aria-pressed="false"><span class="style-emoji">🖤</span><span class="style-name">炭笔速写</span><span class="style-desc">浓淡肌理</span></button>
+          <button class="style-card" type="button" data-style="ink" aria-pressed="false"><span class="style-emoji">🖋️</span><span class="style-name">黑白线稿</span><span class="style-desc">清晰轮廓</span></button>
+          <button class="style-card" type="button" data-style="watercolor" aria-pressed="false"><span class="style-emoji">💧</span><span class="style-name">水彩绘本</span><span class="style-desc">柔和晕染</span></button>
+          <button class="style-card" type="button" data-style="oil" aria-pressed="false"><span class="style-emoji">🖌️</span><span class="style-name">油画笔触</span><span class="style-desc">浓郁色彩</span></button>
+          <button class="style-card" type="button" data-style="comic" aria-pressed="false"><span class="style-emoji">🌈</span><span class="style-name">漫画上色</span><span class="style-desc">明快色块</span></button>
+        </div>
+
+        <div class="control">
+          <div class="control-head"><label for="strength">画作强度</label><span class="control-value" id="strengthValue">78%</span></div>
+          <input id="strength" type="range" min="10" max="100" value="78" />
+          <div class="range-ends"><span>保留原图</span><span>更像手绘</span></div>
+        </div>
+        <div class="control">
+          <div class="control-head"><label for="detail">细节程度</label><span class="control-value" id="detailValue">62%</span></div>
+          <input id="detail" type="range" min="0" max="100" value="62" />
+          <div class="range-ends"><span>柔和简洁</span><span>丰富细节</span></div>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>绘制速度</span><span class="control-value" id="speedValue">1.0×</span></div>
+          <div class="speed-options" id="speedOptions" aria-label="绘制速度">
+            <button class="speed-option" type="button" data-speed="0.7" aria-pressed="false">慢一点</button>
+            <button class="speed-option active" type="button" data-speed="1" aria-pressed="true">正常</button>
+            <button class="speed-option" type="button" data-speed="1.6" aria-pressed="false">快一点</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <p class="section-label">03 / 作品信息与装裱</p>
+        <div class="field-grid">
+          <div><label class="field-label" for="artTitle">作品名称</label><input class="field-input" id="artTitle" maxlength="32" value="一段美好的瞬间" placeholder="给这幅画起个名字" /></div>
+          <div><label class="field-label" for="artistName">落款 / 作者</label><input class="field-input" id="artistName" maxlength="20" placeholder="写下你的名字" /></div>
+        </div>
+        <div class="control">
+          <label class="field-label" for="frameStyle">成品装裱</label>
+          <select class="field-select" id="frameStyle">
+            <option value="gallery">美术馆白框</option><option value="wood">温暖木框</option><option value="gold">复古金框</option><option value="minimal">极简无框</option>
+          </select>
+          <div class="frame-note">装裱、标题和落款会应用到导出的作品，不影响绘画过程。</div>
+        </div>
+        <p class="tip">小提示：调整画风或参数后，会重新从起稿开始绘制。作品与收藏内容只保存在当前浏览器。</p>
+        <div class="actions">
+          <button class="btn btn-primary" id="downloadBtn" type="button" disabled>↓ 保存装裱作品</button>
+          <button class="btn btn-secondary" id="resetBtn" type="button" disabled>↺ 重置效果</button>
+        </div>
+        <div class="tool-row">
+          <button class="outline-btn" id="saveGalleryBtn" type="button" disabled>♡ 收藏这幅作品</button>
+          <button class="outline-btn" id="recordBtn" type="button" disabled>● 导出绘画视频</button>
+        </div>
+        <div class="frame-note" id="recordNote">视频导出需要浏览器支持 MediaRecorder，优先导出 WebM。</div>
+      </aside>
+
+      <section class="stage-card" id="stageCard">
+        <div class="stage-head">
+          <span class="stage-title">03 / 你的专属画作</span>
+          <span class="stage-meta" id="imageMeta">等待一张照片</span>
+        </div>
+        <div class="phase-steps" aria-label="绘画阶段"><span class="phase-step" data-phase="0"></span><span class="phase-step" data-phase="1"></span><span class="phase-step" data-phase="2"></span><span class="phase-step" data-phase="3"></span></div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <div class="placeholder" id="placeholder">
+            <div class="placeholder-art">🪄</div>
+            <strong>你的画作将在这里出现</strong>
+            <span>先上传一张照片<br>看它从空白画纸慢慢变成作品</span>
+          </div>
+          <canvas id="resultCanvas"></canvas>
+          <span class="brush-cursor" id="brushCursor" aria-hidden="true">✏️</span>
+          <span class="compare-tag" id="compareTag">原始照片</span>
+          <span class="reveal-caption" id="revealCaption">A MOMENT, MADE INTO ART</span>
+        </div>
+        <div class="progress-area">
+          <div class="progress-meta"><span id="phaseLabel">等待开始绘制</span><strong id="progressValue">0%</strong></div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div><input class="timeline-input" id="timeline" type="range" min="0" max="1000" value="0" step="1" aria-label="绘画过程时间轴" disabled /></div>
+          <div class="timeline-hint"><span>起稿</span><span>上色与塑造</span><span>完成</span></div>
+        </div>
+        <div class="bottom-row">
+          <span class="status" id="status">还没有上传照片</span>
+          <div class="stage-actions">
+            <button class="compare-btn" id="playPauseBtn" type="button" disabled>Ⅱ 暂停</button>
+            <button class="compare-btn" id="replayBtn" type="button" disabled>↻ 重新绘制</button>
+            <button class="compare-btn" id="compareBtn" type="button" disabled>按住查看原图</button>
+            <button class="compare-btn fullscreen-btn" id="fullscreenBtn" type="button">⛶ 沉浸观赏</button>
+          </div>
+        </div>
+      </section>
+    </section>
+    <footer>由浏览器逐笔绘制 · 不会上传你的原始照片<br>每张照片，都值得拥有自己的画框。 ♡</footer>
+  </main>
+
+  <div class="gallery-modal" id="galleryModal" role="dialog" aria-modal="true" aria-labelledby="galleryTitle">
+    <div class="modal-card">
+      <div class="modal-head"><div><div class="eyebrow">YOUR LITTLE GALLERY</div><div class="modal-title" id="galleryTitle">我的作品收藏馆</div></div><button class="modal-close" id="galleryClose" type="button" aria-label="关闭">×</button></div>
+      <div class="gallery-grid" id="galleryGrid"><div class="gallery-empty">这里还空空的。<br>完成一幅作品后，点击「收藏这幅作品」吧 ♡</div></div>
+    </div>
+  </div>
+
+  <div class="crop-modal" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+    <div class="modal-card">
+      <div class="modal-head"><div><div class="eyebrow">COMPOSITION STUDIO</div><div class="modal-title" id="cropTitle">调整画面构图</div></div><button class="modal-close" id="cropClose" type="button" aria-label="关闭">×</button></div>
+      <div class="crop-stage"><canvas id="cropCanvas" width="720" height="480"></canvas></div>
+      <div class="crop-controls">
+        <div><div class="field-label">画面比例</div><div class="crop-ratios"><button type="button" data-ratio="original" class="active">原始比例</button><button type="button" data-ratio="1:1">1 : 1</button><button type="button" data-ratio="4:5">4 : 5</button><button type="button" data-ratio="16:9">16 : 9</button></div></div>
+        <div class="tool-row" style="max-width:240px"><button class="outline-btn" id="cropCancel" type="button">取消</button><button class="btn btn-primary btn-small" id="cropApply" type="button">应用裁剪</button></div>
+      </div>
+      <div class="frame-note">拖动画面中的选框调整取景范围。框外区域不会进入最终作品。</div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      const fileInput = $('fileInput');
+      const uploadZone = $('uploadZone');
+      const resultCanvas = $('resultCanvas');
+      const resultCtx = resultCanvas.getContext('2d');
+      const artworkCanvas = document.createElement('canvas');
+      const artworkCtx = artworkCanvas.getContext('2d');
+      const placeholder = $('placeholder');
+      const status = $('status');
+      const compareBtn = $('compareBtn');
+      const compareTag = $('compareTag');
+      const downloadBtn = $('downloadBtn');
+      const resetBtn = $('resetBtn');
+      const replayBtn = $('replayBtn');
+      const playPauseBtn = $('playPauseBtn');
+      const progressFill = $('progressFill');
+      const progressValue = $('progressValue');
+      const phaseLabel = $('phaseLabel');
+      const strengthInput = $('strength');
+      const detailInput = $('detail');
+      const maskCanvas = document.createElement('canvas');
+      const maskCtx = maskCanvas.getContext('2d');
+      const brushCursor = $('brushCursor');
+      const fullscreenBtn = $('fullscreenBtn');
+      const timeline = $('timeline');
+      const stageCard = $('stageCard');
+      const saveGalleryBtn = $('saveGalleryBtn');
+      const recordBtn = $('recordBtn');
+      const cropBtn = $('cropBtn');
+      const cropModal = $('cropModal');
+      const cropCanvas = $('cropCanvas');
+      const cropCtx = cropCanvas.getContext('2d');
+      const galleryModal = $('galleryModal');
+      const galleryGrid = $('galleryGrid');
+      const phaseSteps = [...document.querySelectorAll('.phase-step')];
+
+      let sourceImage = null;
+      let sourceCanvas = null;
+      let currentFileName = 'my-artwork';
+      let currentStyle = 'pencil';
+      let renderTimer = null;
+      let sliderTimer = null;
+      let pendingObjectUrl = null;
+      let fileLoadToken = 0;
+      let playbackSpeed = 1;
+      let isShowingOriginal = false;
+      let lastRenderToken = 0;
+      let animationFrame = 0;
+      let animationState = 'idle';
+      let strokePlan = [];
+      let outlineCount = 0;
+      let strokeIndex = 0;
+      let elapsed = 0;
+      let lastTimestamp = 0;
+      let polishStartedAt = 0;
+      let drawingSnapshot = null;
+      let activeToken = 0;
+      let timelineTimer = null;
+      let isSeekingTimeline = false;
+      let mediaRecorder = null;
+      let recordingChunks = [];
+      let recordingStream = null;
+      let cropImageRect = null;
+      let cropRect = null;
+      let cropRatio = 'original';
+      let cropDragging = false;
+      let cropDragOffset = { x: 0, y: 0 };
+      let galleryDbPromise = null;
+      let galleryMemoryItems = [];
+      let galleryFallbackActive = false;
+      const DRAW_DURATION = 15800;
+      const POLISH_DURATION = 720;
+
+      const clamp = (value, min = 0, max = 255) => Math.max(min, Math.min(max, value));
+      const mix = (a, b, amount) => a * (1 - amount) + b * amount;
+      const random = (min, max) => min + Math.random() * (max - min);
+
+      function setStatus(message, isError = false, busy = false) {
+        status.classList.toggle('error', isError);
+        status.innerHTML = (busy ? '<span class="spinner"></span>' : '') + message;
+      }
+
+      function setProgress(value, label) {
+        const pct = clamp(Math.round(value), 0, 100);
+        progressFill.style.width = `${pct}%`;
+        progressValue.textContent = `${pct}%`;
+        if (label) phaseLabel.textContent = label;
+        if (!isSeekingTimeline) timeline.value = String(Math.round(pct * 10));
+        const phase = pct < 20 ? 0 : pct < 48 ? 1 : pct < 88 ? 2 : 3;
+        phaseSteps.forEach((step, index) => {
+          step.classList.toggle('done', index < phase || pct >= 100);
+          step.classList.toggle('active', index === phase && pct < 100);
+        });
+      }
+
+      function stopAnimation() {
+        if (animationFrame) cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+        animationState = 'idle';
+        brushCursor.style.display = 'none';
+      }
+
+      function setPlaybackControls() {
+        const canPlay = animationState === 'running' || animationState === 'paused';
+        const paused = animationState === 'paused';
+        const complete = animationState === 'complete';
+        playPauseBtn.disabled = !canPlay;
+        playPauseBtn.textContent = paused ? '▶ 继续绘制' : (complete ? '绘制完成' : 'Ⅱ 暂停');
+        replayBtn.disabled = !artworkCanvas.width || animationState === 'preparing';
+        compareBtn.disabled = !complete;
+        downloadBtn.disabled = !complete;
+        saveGalleryBtn.disabled = !complete;
+        recordBtn.disabled = !sourceCanvas || !window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream || !!mediaRecorder;
+        resetBtn.disabled = !sourceCanvas;
+        cropBtn.disabled = !sourceCanvas;
+        timeline.disabled = !strokePlan.length || animationState === 'preparing' || animationState === 'idle';
+        brushCursor.style.display = animationState === 'running' ? 'block' : 'none';
+      }
+
+      function chooseFile(file) {
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          setStatus('请选择图片文件。', true);
+          return;
+        }
+        if (file.size > 25 * 1024 * 1024) {
+          setStatus('图片有点太大了，请选择 25MB 以内的图片。', true);
+          return;
+        }
+        stopAnimation();
+        const token = ++fileLoadToken;
+        if (pendingObjectUrl) URL.revokeObjectURL(pendingObjectUrl);
+        const objectUrl = URL.createObjectURL(file);
+        pendingObjectUrl = objectUrl;
+        const img = new Image();
+        img.onload = () => {
+          if (token !== fileLoadToken) {
+            URL.revokeObjectURL(objectUrl);
+            return;
+          }
+          if (sourceImage && sourceImage._objectUrl) URL.revokeObjectURL(sourceImage._objectUrl);
+          pendingObjectUrl = null;
+          sourceImage = img;
+          sourceImage._objectUrl = objectUrl;
+          currentFileName = (file.name || 'my-artwork').replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]/g, '_').slice(0, 60) || 'my-artwork';
+          $('fileName').textContent = file.name;
+          $('fileLine').classList.add('show');
+          $('imageMeta').textContent = `${img.naturalWidth} × ${img.naturalHeight}`;
+          placeholder.style.display = 'none';
+          resultCanvas.style.display = 'block';
+          isShowingOriginal = false;
+          compareBtn.classList.remove('active');
+          compareBtn.textContent = '按住查看原图';
+          compareTag.style.display = 'none';
+          buildSourceCanvas(img);
+          cropBtn.disabled = false;
+          renderArtwork();
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          if (token !== fileLoadToken) return;
+          pendingObjectUrl = null;
+          setStatus('这张图片无法读取，请换一张试试。', true);
+        };
+        img.src = objectUrl;
+      }
+
+      function buildSourceCanvas(img) {
+        // 限制处理尺寸，让移动设备也能流畅播放逐笔绘制动画。
+        const maxSide = 1200;
+        const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+        const width = Math.max(1, Math.round(img.naturalWidth * scale));
+        const height = Math.max(1, Math.round(img.naturalHeight * scale));
+        sourceCanvas = document.createElement('canvas');
+        sourceCanvas.width = width;
+        sourceCanvas.height = height;
+        const ctx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, width, height);
+        artworkCanvas.width = resultCanvas.width = width;
+        artworkCanvas.height = resultCanvas.height = height;
+        maskCanvas.width = width;
+        maskCanvas.height = height;
+      }
+
+      function grayscaleData(imageData) {
+        const data = imageData.data;
+        const gray = new Float32Array(data.length / 4);
+        for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+          gray[p] = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+        }
+        return gray;
+      }
+
+      function makeBlurredInversion(gray, width, height, radius) {
+        const temp = document.createElement('canvas');
+        temp.width = width; temp.height = height;
+        const ctx = temp.getContext('2d');
+        const pixels = ctx.createImageData(width, height);
+        for (let i = 0, p = 0; i < pixels.data.length; i += 4, p++) {
+          const v = 255 - gray[p];
+          pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = v;
+          pixels.data[i + 3] = 255;
+        }
+        ctx.putImageData(pixels, 0, 0);
+        const blurred = document.createElement('canvas');
+        blurred.width = width; blurred.height = height;
+        const bctx = blurred.getContext('2d', { willReadFrequently: true });
+        bctx.filter = `blur(${radius}px)`;
+        bctx.drawImage(temp, 0, 0);
+        bctx.filter = 'none';
+        return bctx.getImageData(0, 0, width, height).data;
+      }
+
+      function sobelEdges(gray, width, height) {
+        const edges = new Float32Array(gray.length);
+        for (let y = 1; y < height - 1; y++) {
+          for (let x = 1; x < width - 1; x++) {
+            const i = y * width + x;
+            const gx = -gray[i - width - 1] - 2 * gray[i - 1] - gray[i + width - 1]
+              + gray[i - width + 1] + 2 * gray[i + 1] + gray[i + width + 1];
+            const gy = -gray[i - width - 1] - 2 * gray[i - width] - gray[i - width + 1]
+              + gray[i + width - 1] + 2 * gray[i + width] + gray[i + width + 1];
+            edges[i] = Math.sqrt(gx * gx + gy * gy) * 0.25;
+          }
+        }
+        return edges;
+      }
+
+      function renderPencil(sourceData, gray, width, height, strength, detail) {
+        const out = artworkCtx.createImageData(width, height);
+        const radius = 17 - detail * 0.13;
+        const blurred = makeBlurredInversion(gray, width, height, radius);
+        const dst = out.data;
+        for (let i = 0, p = 0; i < dst.length; i += 4, p++) {
+          const denominator = Math.max(12, 255 - blurred[i]);
+          let sketch = clamp((gray[p] * 255) / denominator);
+          const paper = 250 - ((p * 17 + (p / width | 0) * 31) % 5);
+          sketch = mix(paper, sketch, 0.94);
+          let value = mix(gray[p], sketch, strength);
+          const warm = 3 * strength;
+          dst[i] = clamp(value + warm);
+          dst[i + 1] = clamp(value + warm * 0.55);
+          dst[i + 2] = clamp(value);
+          dst[i + 3] = 255;
+        }
+        return out;
+      }
+
+      function renderInk(sourceData, gray, width, height, strength, detail) {
+        const edges = sobelEdges(gray, width, height);
+        const out = artworkCtx.createImageData(width, height);
+        const dst = out.data;
+        const threshold = 27 + (100 - detail) * 0.65;
+        for (let i = 0, p = 0; i < dst.length; i += 4, p++) {
+          const line = clamp((edges[p] - threshold) * (2.3 + detail * 0.018));
+          const paper = 249 - ((p * 13) % 4);
+          const ink = paper - line;
+          const value = mix(gray[p], ink, strength);
+          dst[i] = clamp(value + 4 * strength);
+          dst[i + 1] = clamp(value + 2 * strength);
+          dst[i + 2] = clamp(value);
+          dst[i + 3] = 255;
+        }
+        return out;
+      }
+
+      function renderColor(sourceData, gray, width, height, strength, detail) {
+        const edges = sobelEdges(gray, width, height);
+        const out = artworkCtx.createImageData(width, height);
+        const dst = out.data;
+        const levels = Math.round(4 + detail * 0.075);
+        const step = 255 / Math.max(2, levels - 1);
+        const edgeThreshold = 48 + (100 - detail) * 0.55;
+        for (let i = 0, p = 0; i < dst.length; i += 4, p++) {
+          const edge = clamp((edges[p] - edgeThreshold) * 1.25) / 255;
+          const outline = 1 - edge * (0.48 + detail * 0.002);
+          const r = Math.round(sourceData[i] / step) * step;
+          const g = Math.round(sourceData[i + 1] / step) * step;
+          const b = Math.round(sourceData[i + 2] / step) * step;
+          const avg = (r + g + b) / 3;
+          const soften = 0.13;
+          const cr = (r * (1 - soften) + avg * soften) * outline;
+          const cg = (g * (1 - soften) + avg * soften) * outline;
+          const cb = (b * (1 - soften) + avg * soften) * outline;
+          dst[i] = clamp(mix(sourceData[i], cr, strength));
+          dst[i + 1] = clamp(mix(sourceData[i + 1], cg, strength));
+          dst[i + 2] = clamp(mix(sourceData[i + 2], cb, strength));
+          dst[i + 3] = 255;
+        }
+        return out;
+      }
+
+      function renderCharcoal(sourceData, gray, width, height, strength, detail) {
+        const edges = sobelEdges(gray, width, height);
+        const out = artworkCtx.createImageData(width, height);
+        const dst = out.data;
+        for (let p = 0, i = 0; p < gray.length; p++, i += 4) {
+          const x = p % width, y = (p / width) | 0;
+          const grain = (((x * 17 + y * 29 + (x * y) % 31) % 13) - 6) * (0.45 + detail * 0.012);
+          const shadow = clamp((edges[p] - 14) * (0.32 + detail * 0.006));
+          let v = clamp(246 - (255 - gray[p]) * 1.22 - shadow * 0.65 + grain);
+          v = mix(gray[p], v, strength);
+          dst[i] = clamp(v + 5); dst[i + 1] = clamp(v + 3); dst[i + 2] = clamp(v); dst[i + 3] = 255;
+        }
+        return out;
+      }
+
+      function renderWatercolor(sourceData, gray, width, height, strength, detail) {
+        const edges = sobelEdges(gray, width, height);
+        const out = artworkCtx.createImageData(width, height);
+        const dst = out.data;
+        const levels = Math.max(4, Math.round(5 + detail * 0.07));
+        const step = 255 / (levels - 1);
+        for (let p = 0, i = 0; p < gray.length; p++, i += 4) {
+          const x = p % width, y = (p / width) | 0;
+          const bleed = Math.sin(x * .035 + Math.sin(y * .021)) * 2.5 + Math.cos(y * .04) * 1.5;
+          const edge = clamp((edges[p] - (35 + (100 - detail) * .35)) * .55) / 255;
+          const r = clamp(Math.round((sourceData.data[i] + bleed) / step) * step);
+          const g = clamp(Math.round((sourceData.data[i + 1] + bleed) / step) * step);
+          const b = clamp(Math.round((sourceData.data[i + 2] + bleed) / step) * step);
+          const paper = 0.06;
+          const wr = mix(r, 250, paper) * (1 - edge * .30);
+          const wg = mix(g, 247, paper) * (1 - edge * .30);
+          const wb = mix(b, 241, paper) * (1 - edge * .30);
+          dst[i] = clamp(mix(sourceData.data[i], wr, strength));
+          dst[i + 1] = clamp(mix(sourceData.data[i + 1], wg, strength));
+          dst[i + 2] = clamp(mix(sourceData.data[i + 2], wb, strength));
+          dst[i + 3] = 255;
+        }
+        return out;
+      }
+
+      function renderOil(sourceData, gray, width, height, strength, detail) {
+        const edges = sobelEdges(gray, width, height);
+        const out = artworkCtx.createImageData(width, height);
+        const dst = out.data;
+        const levels = Math.max(5, Math.round(7 + detail * .09));
+        const step = 255 / (levels - 1);
+        for (let p = 0, i = 0; p < gray.length; p++, i += 4) {
+          const x = p % width, y = (p / width) | 0;
+          const texture = Math.sin((x + y * .42) * .11) * 3.6 + Math.cos((x * .25 - y) * .08) * 2.2;
+          const edge = clamp((edges[p] - 45) * .7) / 255;
+          const r = clamp(Math.round((sourceData.data[i] + texture) / step) * step);
+          const g = clamp(Math.round((sourceData.data[i + 1] + texture) / step) * step);
+          const b = clamp(Math.round((sourceData.data[i + 2] + texture) / step) * step);
+          const rr = r * (1 - edge * .38), gg = g * (1 - edge * .38), bb = b * (1 - edge * .38);
+          dst[i] = clamp(mix(sourceData.data[i], rr, strength));
+          dst[i + 1] = clamp(mix(sourceData.data[i + 1], gg, strength));
+          dst[i + 2] = clamp(mix(sourceData.data[i + 2], bb, strength));
+          dst[i + 3] = 255;
+        }
+        return out;
+      }
+
+      function renderComic(sourceData, gray, width, height, strength, detail) {
+        const edges = sobelEdges(gray, width, height);
+        const out = artworkCtx.createImageData(width, height);
+        const dst = out.data;
+        const levels = Math.max(3, Math.round(4 + detail * .045));
+        const step = 255 / (levels - 1);
+        for (let p = 0, i = 0; p < gray.length; p++, i += 4) {
+          const edge = clamp((edges[p] - (34 + (100 - detail) * .45)) * 2.2);
+          const shade = edge > 70 ? .48 : 1;
+          const r = Math.round(sourceData.data[i] / step) * step;
+          const g = Math.round(sourceData.data[i + 1] / step) * step;
+          const b = Math.round(sourceData.data[i + 2] / step) * step;
+          dst[i] = clamp(mix(sourceData.data[i], r * shade, strength));
+          dst[i + 1] = clamp(mix(sourceData.data[i + 1], g * shade, strength));
+          dst[i + 2] = clamp(mix(sourceData.data[i + 2], b * shade, strength));
+          dst[i + 3] = 255;
+        }
+        return out;
+      }
+
+      function createStroke(x, y, angle, length, thickness, bend, phase = 'fill') {
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        const nx = -dy, ny = dx;
+        const half = length * 0.5;
+        return {
+          x1: x - dx * half, y1: y - dy * half,
+          x2: x + dx * half, y2: y + dy * half,
+          cx: x + nx * bend, cy: y + ny * bend,
+          x, y, width: thickness, phase
+        };
+      }
+
+      function buildStrokePlan(gray, width, height, detail) {
+        const edges = sobelEdges(gray, width, height);
+        const longest = Math.max(width, height);
+        const cell = Math.max(12, Math.round(longest / (40 + detail * 0.045)));
+        const outlines = [];
+        const fills = [];
+        const edgeStep = Math.max(9, Math.round(cell * 1.1));
+
+        // 先沿着较明显的边缘布置短线，形成类似起稿的轮廓层。
+        for (let y = edgeStep; y < height - edgeStep; y += edgeStep) {
+          for (let x = edgeStep; x < width - edgeStep; x += edgeStep) {
+            const i = y * width + x;
+            if (edges[i] < 39) continue;
+            const gx = gray[i + 1] - gray[i - 1];
+            const gy = gray[i + width] - gray[i - width];
+            const angle = Math.atan2(gy, gx) + Math.PI / 2 + random(-0.13, 0.13);
+            outlines.push(createStroke(
+              x + random(-cell * .18, cell * .18),
+              y + random(-cell * .18, cell * .18),
+              angle, cell * random(.8, 1.35),
+              Math.max(1.4, cell * random(.10, .17)),
+              random(-cell * .08, cell * .08), 'outline'
+            ));
+          }
+        }
+
+        // 再以有重叠的弧形笔触铺开明暗，避免原版一格一格露图的感觉。
+        const step = Math.max(10, Math.round(cell * .82));
+        for (let y = step * .45; y < height; y += step) {
+          for (let x = step * .45; x < width; x += step) {
+            const px = Math.min(width - 2, Math.max(1, Math.round(x)));
+            const py = Math.min(height - 2, Math.max(1, Math.round(y)));
+            const i = py * width + px;
+            const gx = gray[i + 1] - gray[i - 1];
+            const gy = gray[i + width] - gray[i - width];
+            const angle = Math.atan2(gy, gx) + Math.PI / 2 + random(-.42, .42);
+            fills.push(createStroke(
+              x + random(-step * .22, step * .22),
+              y + random(-step * .22, step * .22),
+              angle, cell * random(1.45, 1.9),
+              cell * random(.86, 1.12),
+              random(-cell * .22, cell * .22), 'fill'
+            ));
+          }
+        }
+
+        // 保留先起稿、后铺色的节奏；每一层内部轻微打散，减少扫描感。
+        const organicOrder = (items, bandSize) => {
+          items.forEach((stroke) => {
+            stroke.orderKey = stroke.y + stroke.x * .19 + random(-bandSize, bandSize);
+          });
+          items.sort((a, b) => a.orderKey - b.orderKey);
+        };
+        organicOrder(outlines, cell * .65);
+        organicOrder(fills, cell * 1.2);
+        return { strokes: outlines.concat(fills), outlineCount: outlines.length };
+      }
+
+      function paintStroke(ctx, stroke) {
+        ctx.beginPath();
+        ctx.moveTo(stroke.x1, stroke.y1);
+        ctx.quadraticCurveTo(stroke.cx, stroke.cy, stroke.x2, stroke.y2);
+        ctx.lineWidth = stroke.width;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+      }
+
+      function compositeRevealedArtwork() {
+        resultCtx.save();
+        resultCtx.clearRect(0, 0, resultCanvas.width, resultCanvas.height);
+        resultCtx.drawImage(artworkCanvas, 0, 0);
+        resultCtx.globalCompositeOperation = 'destination-in';
+        resultCtx.drawImage(maskCanvas, 0, 0);
+        resultCtx.restore();
+      }
+
+      function moveBrushCursor(stroke) {
+        if (!stroke || !resultCanvas.width) return;
+        const canvasRect = resultCanvas.getBoundingClientRect();
+        const wrapRect = $('canvasWrap').getBoundingClientRect();
+        const x = canvasRect.left - wrapRect.left + (stroke.x2 / resultCanvas.width) * canvasRect.width;
+        const y = canvasRect.top - wrapRect.top + (stroke.y2 / resultCanvas.height) * canvasRect.height;
+        brushCursor.style.left = `${x}px`;
+        brushCursor.style.top = `${y}px`;
+      }
+
+      function updateDrawingStatus() {
+        const total = Math.max(1, strokePlan.length);
+        if (strokeIndex <= outlineCount && outlineCount > 0) {
+          const phase = strokeIndex / outlineCount;
+          setProgress(phase * 20, '01 · 正在起稿勾勒…');
+          setStatus('先观察形状与边缘，让第一道线条落在纸上。', false, true);
+          return;
+        }
+        const fillTotal = Math.max(1, total - outlineCount);
+        const fillProgress = Math.max(0, (strokeIndex - outlineCount) / fillTotal);
+        if (fillProgress < .38) {
+          setProgress(20 + (fillProgress / .38) * 28, '02 · 正在铺开明暗…');
+          setStatus('轮廓逐渐清晰，画笔开始建立画面的明暗关系。', false, true);
+        } else if (fillProgress < .88) {
+          setProgress(48 + ((fillProgress - .38) / .50) * 40, '03 · 正在丰富细节…');
+          setStatus('正在补充色彩、纹理与细节层次。', false, true);
+        } else {
+          setProgress(88 + ((fillProgress - .88) / .12) * 8, '04 · 画师正在收笔…');
+          setStatus('画面已经接近完成，正在补上最后的笔触。', false, true);
+        }
+      }
+
+      function completeDrawing() {
+        resultCtx.globalCompositeOperation = 'source-over';
+        resultCtx.clearRect(0, 0, resultCanvas.width, resultCanvas.height);
+        resultCtx.drawImage(artworkCanvas, 0, 0);
+        animationState = 'complete';
+        animationFrame = 0;
+        brushCursor.style.display = 'none';
+        stageCard.classList.add('finished');
+        setProgress(100, '绘制完成 · 你的作品诞生啦');
+        setStatus('完成啦！画师已经收笔，这幅作品现在属于你。');
+        setPlaybackControls();
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          window.setTimeout(() => stopRecording(true), 1100);
+        }
+      }
+
+      function polishFrame(timestamp) {
+        if (animationState !== 'polishing') return;
+        const amount = Math.min(1, (timestamp - polishStartedAt) / POLISH_DURATION);
+        resultCtx.clearRect(0, 0, resultCanvas.width, resultCanvas.height);
+        if (drawingSnapshot) resultCtx.drawImage(drawingSnapshot, 0, 0);
+        // 只把笔触间尚未覆盖的细小空隙柔和补齐，已画出的区域不会突然闪变。
+        resultCtx.globalAlpha = amount;
+        resultCtx.drawImage(artworkCanvas, 0, 0);
+        resultCtx.globalAlpha = 1;
+        setProgress(96 + amount * 4, '正在收好最后的笔触…');
+        if (amount >= 1) {
+          completeDrawing();
+        } else {
+          animationFrame = requestAnimationFrame(polishFrame);
+        }
+      }
+
+      function drawingFrame(timestamp) {
+        if (animationState !== 'running') return;
+        if (lastTimestamp) elapsed += Math.min(50, timestamp - lastTimestamp) * playbackSpeed;
+        lastTimestamp = timestamp;
+        const total = strokePlan.length;
+        const targetIndex = Math.min(total, Math.floor((elapsed / DRAW_DURATION) * total));
+        const frameStart = performance.now();
+        let painted = 0;
+        // 将笔触分帧绘制，避免大图在单帧内连续执行数千次 Canvas 操作。
+        while (strokeIndex < targetIndex && painted < 160 && performance.now() - frameStart < 7) {
+          const stroke = strokePlan[strokeIndex];
+          paintStroke(maskCtx, stroke);
+          strokeIndex++;
+          painted++;
+        }
+        if (painted) {
+          compositeRevealedArtwork();
+          moveBrushCursor(strokePlan[Math.max(0, strokeIndex - 1)]);
+        }
+        if (timestamp - (drawingFrame.lastUIUpdate || 0) > 90 || strokeIndex >= total) {
+          updateDrawingStatus();
+          drawingFrame.lastUIUpdate = timestamp;
+        }
+        if (strokeIndex >= total) {
+          drawingSnapshot = document.createElement('canvas');
+          drawingSnapshot.width = resultCanvas.width;
+          drawingSnapshot.height = resultCanvas.height;
+          drawingSnapshot.getContext('2d').drawImage(resultCanvas, 0, 0);
+          animationState = 'polishing';
+          polishStartedAt = timestamp;
+          animationFrame = requestAnimationFrame(polishFrame);
+          return;
+        }
+        animationFrame = requestAnimationFrame(drawingFrame);
+      }
+
+      function startDrawingAnimation() {
+        if (!artworkCanvas.width) return;
+        stopAnimation();
+        activeToken++;
+        strokeIndex = 0;
+        elapsed = 0;
+        lastTimestamp = 0;
+        drawingFrame.lastUIUpdate = 0;
+        maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+        resultCtx.clearRect(0, 0, resultCanvas.width, resultCanvas.height);
+        drawingSnapshot = null;
+        animationState = 'running';
+        stageCard.classList.remove('finished');
+        setProgress(0, '准备落笔…');
+        setStatus('画纸已经准备好，马上开始绘制。', false, true);
+        brushCursor.style.display = 'block';
+        setPlaybackControls();
+        const token = activeToken;
+        // 先让空白画纸呈现出来，再开始第一笔。
+        setTimeout(() => {
+          if (token !== activeToken || animationState !== 'running') return;
+          animationFrame = requestAnimationFrame(drawingFrame);
+        }, 220);
+      }
+
+      function renderArtwork() {
+        if (!sourceCanvas || !sourceImage) return;
+        clearTimeout(renderTimer);
+        clearTimeout(sliderTimer);
+        stopAnimation();
+        const token = ++lastRenderToken;
+        animationState = 'preparing';
+        stageCard.classList.remove('finished');
+        brushCursor.style.display = 'none';
+        setPlaybackControls();
+        setStatus('正在准备画纸和笔触…', false, true);
+        setProgress(0, '准备画纸…');
+        compareBtn.disabled = true;
+        downloadBtn.disabled = true;
+        replayBtn.disabled = true;
+        playPauseBtn.disabled = true;
+        renderTimer = setTimeout(() => {
+          requestAnimationFrame(() => {
+            if (token !== lastRenderToken) return;
+            try {
+              const width = sourceCanvas.width;
+              const height = sourceCanvas.height;
+              const sourceCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+              const sourceData = sourceCtx.getImageData(0, 0, width, height);
+              const gray = grayscaleData(sourceData);
+              const strength = Number(strengthInput.value) / 100;
+              const detail = Number(detailInput.value);
+              let result;
+              if (currentStyle === 'pencil') result = renderPencil(sourceData, gray, width, height, strength, detail);
+              else if (currentStyle === 'charcoal') result = renderCharcoal(sourceData, gray, width, height, strength, detail);
+              else if (currentStyle === 'ink') result = renderInk(sourceData, gray, width, height, strength, detail);
+              else if (currentStyle === 'watercolor') result = renderWatercolor(sourceData, gray, width, height, strength, detail);
+              else if (currentStyle === 'oil') result = renderOil(sourceData, gray, width, height, strength, detail);
+              else result = renderComic(sourceData, gray, width, height, strength, detail);
+              if (token !== lastRenderToken) return;
+              artworkCtx.putImageData(result, 0, 0);
+              setStatus('正在规划自然的画笔路径…', false, true);
+              setTimeout(() => {
+                if (token !== lastRenderToken) return;
+                const plan = buildStrokePlan(gray, width, height, detail);
+                strokePlan = plan.strokes;
+                outlineCount = plan.outlineCount;
+                startDrawingAnimation();
+              }, 30);
+            } catch (error) {
+              console.error(error);
+              setStatus('绘制时遇到问题，请尝试换一张尺寸较小的图片。', true);
+              animationState = 'idle';
+              setPlaybackControls();
+            }
+          });
+        }, 70);
+      }
+
+      function showOriginal(show) {
+        if (!sourceCanvas || !sourceImage || animationState !== 'complete') return;
+        isShowingOriginal = show;
+        if (show) {
+          resultCtx.clearRect(0, 0, resultCanvas.width, resultCanvas.height);
+          resultCtx.drawImage(sourceCanvas, 0, 0);
+          compareBtn.classList.add('active');
+          compareBtn.textContent = '松开返回画作';
+          compareTag.style.display = 'block';
+          setStatus('正在查看原始照片');
+        } else {
+          resultCtx.clearRect(0, 0, resultCanvas.width, resultCanvas.height);
+          resultCtx.drawImage(artworkCanvas, 0, 0);
+          compareBtn.classList.remove('active');
+          compareBtn.textContent = '按住查看原图';
+          compareTag.style.display = 'none';
+          setStatus('完成啦！这幅画是由一笔一笔慢慢绘出来的。');
+        }
+      }
+
+      function createFramedCanvas() {
+        const title = ($('artTitle').value || '一段美好的瞬间').trim().slice(0, 32);
+        const artist = ($('artistName').value || '').trim().slice(0, 20);
+        const frame = $('frameStyle').value;
+        const dateText = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date());
+        const pad = Math.max(54, Math.round(Math.min(artworkCanvas.width, artworkCanvas.height) * .075));
+        const top = Math.max(58, Math.round(pad * .82));
+        const bottom = Math.max(132, Math.round(pad * 1.95));
+        const c = document.createElement('canvas');
+        c.width = artworkCanvas.width + pad * 2;
+        c.height = artworkCanvas.height + top + bottom;
+        const ctx = c.getContext('2d');
+        const outer = ctx.createLinearGradient(0, 0, c.width, c.height);
+        if (frame === 'wood') { outer.addColorStop(0, '#76513e'); outer.addColorStop(.45, '#b8875e'); outer.addColorStop(1, '#684633'); }
+        else if (frame === 'gold') { outer.addColorStop(0, '#8f6a35'); outer.addColorStop(.25, '#e8d09a'); outer.addColorStop(.58, '#a77a3f'); outer.addColorStop(1, '#e3c78e'); }
+        else if (frame === 'minimal') { outer.addColorStop(0, '#eee9e3'); outer.addColorStop(1, '#d9d1ca'); }
+        else { outer.addColorStop(0, '#ffffff'); outer.addColorStop(1, '#e9e2dc'); }
+        ctx.fillStyle = '#e9e1dc'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.shadowColor = 'rgba(38,27,24,.22)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 12;
+        ctx.fillStyle = outer; ctx.fillRect(18, 18, c.width - 36, c.height - 36);
+        ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+        if (frame !== 'minimal') {
+          ctx.fillStyle = frame === 'wood' ? '#f0e3d3' : frame === 'gold' ? '#f5eddb' : '#fffdf9';
+          ctx.fillRect(pad * .48, top * .48, c.width - pad * .96, artworkCanvas.height + top + bottom - top * .72);
+          ctx.strokeStyle = frame === 'gold' ? '#c4a15e' : 'rgba(130,105,92,.16)';
+          ctx.lineWidth = 2; ctx.strokeRect(pad * .48, top * .48, c.width - pad * .96, artworkCanvas.height + top + bottom - top * .72);
+        }
+        const artX = pad, artY = top;
+        ctx.drawImage(artworkCanvas, artX, artY);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#62524c';
+        ctx.font = `600 ${Math.max(18, Math.min(30, c.width * .022))}px Georgia, "Songti SC", serif`;
+        ctx.fillText(title, c.width / 2, artY + artworkCanvas.height + Math.max(48, bottom * .42));
+        ctx.fillStyle = '#a08e84'; ctx.font = `${Math.max(10, Math.min(14, c.width * .0105))}px sans-serif`;
+        const credit = [artist ? `© ${artist}` : 'A LITTLE TOUCH OF ART', dateText].join('   ·   ');
+        ctx.fillText(credit, c.width / 2, artY + artworkCanvas.height + Math.max(79, bottom * .68));
+        ctx.fillStyle = '#b9a79c'; ctx.font = `${Math.max(9, Math.min(12, c.width * .009))}px Georgia, serif`;
+        ctx.fillText('♡', c.width / 2, c.height - Math.max(20, bottom * .10));
+        return c;
+      }
+
+      function openGalleryDB() {
+        if (!('indexedDB' in window)) return Promise.reject(new Error('当前浏览器不支持本地作品收藏'));
+        if (!galleryDbPromise) galleryDbPromise = new Promise((resolve, reject) => {
+          const request = indexedDB.open('LittleArtGallery', 1);
+          request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains('artworks')) db.createObjectStore('artworks', { keyPath: 'id' });
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error || new Error('无法打开作品收藏馆'));
+        });
+        return galleryDbPromise;
+      }
+
+      async function saveToGallery() {
+        if (animationState !== 'complete') return;
+        saveGalleryBtn.disabled = true;
+        saveGalleryBtn.textContent = '正在收藏…';
+        try {
+          const db = await openGalleryDB();
+          const exportCanvas = createFramedCanvas();
+          const blob = await new Promise((resolve) => exportCanvas.toBlob(resolve, 'image/png'));
+          if (!blob) throw new Error('作品导出失败');
+          const thumbCanvas = document.createElement('canvas');
+          const scale = Math.min(1, 360 / Math.max(exportCanvas.width, exportCanvas.height));
+          thumbCanvas.width = Math.max(1, Math.round(exportCanvas.width * scale));
+          thumbCanvas.height = Math.max(1, Math.round(exportCanvas.height * scale));
+          thumbCanvas.getContext('2d').drawImage(exportCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+          const item = {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            title: ($('artTitle').value || '一段美好的瞬间').trim().slice(0, 32),
+            style: currentStyle, artist: ($('artistName').value || '').trim().slice(0, 20),
+            createdAt: new Date().toISOString(), blob,
+            thumbnail: thumbCanvas.toDataURL('image/jpeg', .78),
+            fileName: `${currentFileName}-${currentStyle}-art.png`
+          };
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction('artworks', 'readwrite');
+            tx.objectStore('artworks').put(item);
+            tx.oncomplete = resolve; tx.onerror = () => reject(tx.error || new Error('收藏失败'));
+          });
+          galleryFallbackActive = false;
+          setStatus('已经收藏到这台设备的作品馆啦。');
+          await renderGallery();
+        } catch (error) {
+          console.warn('IndexedDB unavailable, using local fallback:', error);
+          try {
+            const exportCanvas = createFramedCanvas();
+            const thumbCanvas = document.createElement('canvas');
+            const scale = Math.min(1, 360 / Math.max(exportCanvas.width, exportCanvas.height));
+            thumbCanvas.width = Math.max(1, Math.round(exportCanvas.width * scale));
+            thumbCanvas.height = Math.max(1, Math.round(exportCanvas.height * scale));
+            thumbCanvas.getContext('2d').drawImage(exportCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+            const fallbackItem = {
+              id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+              title: ($('artTitle').value || '一段美好的瞬间').trim().slice(0, 32),
+              style: currentStyle, artist: ($('artistName').value || '').trim().slice(0, 20),
+              createdAt: new Date().toISOString(),
+              dataUrl: exportCanvas.toDataURL('image/jpeg', .82),
+              thumbnail: thumbCanvas.toDataURL('image/jpeg', .78),
+              fileName: `${currentFileName}-${currentStyle}-art.jpg`, fallback: true
+            };
+            const items = readFallbackGallery(); items.unshift(fallbackItem);
+            writeFallbackGallery(items.slice(0, 8)); galleryFallbackActive = true;
+            setStatus('作品已收藏。当前浏览器使用轻量本地收藏模式，最多保留 8 件作品。');
+            await renderGallery();
+          } catch (fallbackError) {
+            console.error(fallbackError);
+            galleryMemoryItems.unshift({
+              id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+              title: ($('artTitle').value || '一段美好的瞬间').trim().slice(0, 32),
+              createdAt: new Date().toISOString(),
+              dataUrl: createFramedCanvas().toDataURL('image/jpeg', .8),
+              thumbnail: createFramedCanvas().toDataURL('image/jpeg', .45),
+              fileName: `${currentFileName}-${currentStyle}-art.jpg`, fallback: true
+            });
+            galleryFallbackActive = true;
+            setStatus('已暂存到当前页面的作品馆。关闭页面后，这些临时收藏不会保留。');
+            await renderGallery();
+          }
+        } finally {
+          saveGalleryBtn.textContent = '♡ 收藏这幅作品';
+          setPlaybackControls();
+        }
+      }
+
+      function readFallbackGallery() {
+        try {
+          const raw = localStorage.getItem('LittleArtGalleryFallback');
+          return raw ? JSON.parse(raw) : galleryMemoryItems.slice();
+        } catch (error) { return galleryMemoryItems.slice(); }
+      }
+      function writeFallbackGallery(items) {
+        galleryMemoryItems = items.slice();
+        try { localStorage.setItem('LittleArtGalleryFallback', JSON.stringify(items)); }
+        catch (error) { /* 私密模式或存储受限时，保留在当前页面内存中 */ }
+      }
+
+      async function getGalleryItems() {
+        try {
+          const db = await openGalleryDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction('artworks', 'readonly');
+            const request = tx.objectStore('artworks').getAll();
+            request.onsuccess = () => resolve((request.result || []).sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+            request.onerror = () => reject(request.error || new Error('读取作品失败'));
+          });
+        } catch (error) {
+          galleryFallbackActive = true;
+          return readFallbackGallery().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        }
+      }
+
+      async function renderGallery() {
+        galleryGrid.innerHTML = '<div class="gallery-empty">正在打开作品收藏馆…</div>';
+        try {
+          const items = await getGalleryItems();
+          if (!items.length) {
+            galleryGrid.innerHTML = '<div class="gallery-empty">这里还空空的。<br>完成一幅作品后，点击「收藏这幅作品」吧 ♡</div>';
+            return;
+          }
+          galleryGrid.innerHTML = '';
+          items.forEach((item) => {
+            const card = document.createElement('article'); card.className = 'gallery-item';
+            const img = document.createElement('img'); img.src = item.thumbnail; img.alt = item.title;
+            const info = document.createElement('div'); info.className = 'gallery-item-info';
+            const title = document.createElement('div'); title.className = 'gallery-item-title'; title.textContent = item.title;
+            const date = document.createElement('div'); date.className = 'gallery-item-date';
+            date.textContent = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(item.createdAt));
+            const actions = document.createElement('div'); actions.className = 'gallery-item-actions';
+            const download = document.createElement('button'); download.type = 'button'; download.textContent = '下载';
+            download.addEventListener('click', () => {
+              const a = document.createElement('a');
+              if (item.blob) {
+                const url = URL.createObjectURL(item.blob); a.href = url;
+                a.download = item.fileName || 'little-artwork.png'; a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+              } else {
+                a.href = item.dataUrl || item.thumbnail; a.download = item.fileName || 'little-artwork.jpg'; a.click();
+              }
+            });
+            const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '删除';
+            remove.addEventListener('click', async () => {
+              if (item.fallback || galleryFallbackActive) {
+                writeFallbackGallery(readFallbackGallery().filter((entry) => entry.id !== item.id));
+              } else {
+                const db = await openGalleryDB();
+                await new Promise((resolve, reject) => {
+                  const tx = db.transaction('artworks', 'readwrite'); tx.objectStore('artworks').delete(item.id);
+                  tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+                });
+              }
+              renderGallery();
+            });
+            actions.append(download, remove); info.append(title, date, actions); card.append(img, info); galleryGrid.append(card);
+          });
+        } catch (error) {
+          console.error(error);
+          galleryGrid.innerHTML = `<div class="gallery-empty">暂时无法打开本地作品馆。<br>${String(error.message || '').replace(/[<>]/g, '')}</div>`;
+        }
+      }
+
+      function showGallery() {
+        galleryModal.classList.add('open');
+        renderGallery();
+      }
+      function hideGallery() { galleryModal.classList.remove('open'); }
+
+      function getCropBox(ratio) {
+        const area = cropImageRect;
+        if (ratio === 'original') return { ...area };
+        const [rw, rh] = ratio.split(':').map(Number); const target = rw / rh;
+        let w = area.width, h = w / target;
+        if (h > area.height) { h = area.height; w = h * target; }
+        return { x: area.x + (area.width - w) / 2, y: area.y + (area.height - h) / 2, width: w, height: h };
+      }
+
+      function drawCropPreview() {
+        const w = cropCanvas.width, h = cropCanvas.height;
+        cropCtx.clearRect(0, 0, w, h); cropCtx.fillStyle = '#e5ddd7'; cropCtx.fillRect(0, 0, w, h);
+        const scale = Math.min((w - 32) / sourceCanvas.width, (h - 32) / sourceCanvas.height);
+        const dw = sourceCanvas.width * scale, dh = sourceCanvas.height * scale;
+        cropImageRect = { x: (w - dw) / 2, y: (h - dh) / 2, width: dw, height: dh };
+        cropCtx.drawImage(sourceCanvas, cropImageRect.x, cropImageRect.y, dw, dh);
+        if (!cropRect) cropRect = getCropBox(cropRatio);
+        cropCtx.save(); cropCtx.fillStyle = 'rgba(34,28,26,.48)'; cropCtx.fillRect(cropImageRect.x, cropImageRect.y, dw, dh);
+        cropCtx.clearRect(cropRect.x, cropRect.y, cropRect.width, cropRect.height);
+        cropCtx.drawImage(sourceCanvas,
+          ((cropRect.x - cropImageRect.x) / dw) * sourceCanvas.width,
+          ((cropRect.y - cropImageRect.y) / dh) * sourceCanvas.height,
+          (cropRect.width / dw) * sourceCanvas.width,
+          (cropRect.height / dh) * sourceCanvas.height,
+          cropRect.x, cropRect.y, cropRect.width, cropRect.height);
+        cropCtx.strokeStyle = '#fff'; cropCtx.lineWidth = 2; cropCtx.strokeRect(cropRect.x, cropRect.y, cropRect.width, cropRect.height);
+        cropCtx.strokeStyle = 'rgba(255,255,255,.65)'; cropCtx.lineWidth = 1;
+        for (let n = 1; n <= 2; n++) {
+          const gx = cropRect.x + cropRect.width * n / 3, gy = cropRect.y + cropRect.height * n / 3;
+          cropCtx.beginPath(); cropCtx.moveTo(gx, cropRect.y); cropCtx.lineTo(gx, cropRect.y + cropRect.height); cropCtx.stroke();
+          cropCtx.beginPath(); cropCtx.moveTo(cropRect.x, gy); cropCtx.lineTo(cropRect.x + cropRect.width, gy); cropCtx.stroke();
+        }
+        cropCtx.restore();
+      }
+
+      function openCrop() {
+        if (!sourceCanvas) return;
+        cropRatio = 'original'; cropRect = null;
+        document.querySelectorAll('.crop-ratios button').forEach((b) => b.classList.toggle('active', b.dataset.ratio === 'original'));
+        drawCropPreview(); cropModal.classList.add('open');
+      }
+      function closeCrop() { cropModal.classList.remove('open'); cropDragging = false; }
+      function cropPointerPoint(event) {
+        const rect = cropCanvas.getBoundingClientRect();
+        return { x: (event.clientX - rect.left) * cropCanvas.width / rect.width, y: (event.clientY - rect.top) * cropCanvas.height / rect.height };
+      }
+      cropCanvas.addEventListener('pointerdown', (event) => {
+        if (!cropRect) return;
+        const p = cropPointerPoint(event); cropDragging = true;
+        if (p.x >= cropRect.x && p.x <= cropRect.x + cropRect.width && p.y >= cropRect.y && p.y <= cropRect.y + cropRect.height) {
+          cropDragOffset = { x: p.x - cropRect.x, y: p.y - cropRect.y };
+        } else {
+          cropDragOffset = { x: cropRect.width / 2, y: cropRect.height / 2 };
+        }
+        cropCanvas.setPointerCapture(event.pointerId);
+      });
+      cropCanvas.addEventListener('pointermove', (event) => {
+        if (!cropDragging || !cropRect || !cropImageRect) return;
+        const p = cropPointerPoint(event);
+        cropRect.x = clamp(p.x - cropDragOffset.x, cropImageRect.x, cropImageRect.x + cropImageRect.width - cropRect.width);
+        cropRect.y = clamp(p.y - cropDragOffset.y, cropImageRect.y, cropImageRect.y + cropImageRect.height - cropRect.height);
+        drawCropPreview();
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((name) => cropCanvas.addEventListener(name, () => { cropDragging = false; }));
+      document.querySelectorAll('.crop-ratios button').forEach((button) => button.addEventListener('click', () => {
+        cropRatio = button.dataset.ratio; cropRect = getCropBox(cropRatio);
+        document.querySelectorAll('.crop-ratios button').forEach((b) => b.classList.toggle('active', b === button));
+        drawCropPreview();
+      }));
+      $('cropApply').addEventListener('click', () => {
+        if (!cropRect || !cropImageRect) return;
+        const sx = (cropRect.x - cropImageRect.x) / cropImageRect.width * sourceCanvas.width;
+        const sy = (cropRect.y - cropImageRect.y) / cropImageRect.height * sourceCanvas.height;
+        const sw = cropRect.width / cropImageRect.width * sourceCanvas.width;
+        const sh = cropRect.height / cropImageRect.height * sourceCanvas.height;
+        const scale = Math.min(1, 1200 / Math.max(sw, sh));
+        const cropped = document.createElement('canvas'); cropped.width = Math.max(1, Math.round(sw * scale)); cropped.height = Math.max(1, Math.round(sh * scale));
+        cropped.getContext('2d').drawImage(sourceCanvas, sx, sy, sw, sh, 0, 0, cropped.width, cropped.height);
+        sourceCanvas = cropped;
+        artworkCanvas.width = resultCanvas.width = maskCanvas.width = cropped.width;
+        artworkCanvas.height = resultCanvas.height = maskCanvas.height = cropped.height;
+        $('imageMeta').textContent = `已裁剪 · ${cropped.width} × ${cropped.height}`;
+        closeCrop(); renderArtwork();
+      });
+      $('cropBtn').addEventListener('click', openCrop);
+      $('cropClose').addEventListener('click', closeCrop);
+      $('cropCancel').addEventListener('click', closeCrop);
+      cropModal.addEventListener('click', (event) => { if (event.target === cropModal) closeCrop(); });
+
+      function startRecording() {
+        if (!window.MediaRecorder || !resultCanvas.captureStream) {
+          setStatus('当前浏览器暂不支持绘画视频录制。', true); return false;
+        }
+        try {
+          const candidates = ['video/mp4;codecs=h264', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+          const mimeType = candidates.find((type) => MediaRecorder.isTypeSupported?.(type));
+          recordingChunks = []; recordingStream = resultCanvas.captureStream(30);
+          mediaRecorder = mimeType ? new MediaRecorder(recordingStream, { mimeType }) : new MediaRecorder(recordingStream);
+          mediaRecorder.ondataavailable = (event) => { if (event.data && event.data.size) recordingChunks.push(event.data); };
+          mediaRecorder.onerror = (event) => { console.error(event.error); setStatus('视频录制遇到问题，请尝试其他浏览器。', true); };
+          mediaRecorder.onstop = () => {
+            const type = mediaRecorder && mediaRecorder.mimeType || 'video/webm';
+            const blob = new Blob(recordingChunks, { type });
+            const extension = type.includes('mp4') ? 'mp4' : 'webm';
+            if (blob.size) {
+              const url = URL.createObjectURL(blob); const a = document.createElement('a');
+              a.href = url; a.download = `${currentFileName}-${currentStyle}-drawing.${extension}`; a.click();
+              setTimeout(() => URL.revokeObjectURL(url), 2500);
+              setStatus(`绘画视频已导出（${extension.toUpperCase()}）。`);
+            } else setStatus('没有捕捉到视频内容，请重新录制。', true);
+            if (recordingStream) recordingStream.getTracks().forEach((track) => track.stop());
+            recordingStream = null; mediaRecorder = null; recordingChunks = [];
+            recordBtn.textContent = '● 导出绘画视频'; setPlaybackControls();
+          };
+          mediaRecorder.start(250);
+          recordBtn.textContent = '● 正在录制…'; recordBtn.disabled = true;
+          setStatus('视频录制已开始，正在重新播放完整绘画过程。', false, true);
+          return true;
+        } catch (error) {
+          console.error(error); setStatus('无法启动视频录制，请尝试其他浏览器。', true);
+          mediaRecorder = null; return false;
+        }
+      }
+      function stopRecording(fromCompletion = false) {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          try { mediaRecorder.stop(); } catch (error) { console.warn(error); }
+        }
+      }
+      recordBtn.addEventListener('click', () => {
+        if (animationState === 'preparing' || !artworkCanvas.width) return;
+        if (startRecording()) startDrawingAnimation();
+      });
+
+      saveGalleryBtn.addEventListener('click', saveToGallery);
+      $('galleryBtn').addEventListener('click', showGallery);
+      $('galleryClose').addEventListener('click', hideGallery);
+      galleryModal.addEventListener('click', (event) => { if (event.target === galleryModal) hideGallery(); });
+
+      function seekTimeline(value) {
+        if (!strokePlan.length || animationState === 'preparing') return;
+        if (animationFrame) cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+        const pct = clamp(Number(value) / 10, 0, 100);
+        strokeIndex = Math.min(strokePlan.length, Math.round((pct / 100) * strokePlan.length));
+        elapsed = DRAW_DURATION * (strokeIndex / Math.max(1, strokePlan.length));
+        lastTimestamp = 0;
+        maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+        for (let i = 0; i < strokeIndex; i++) paintStroke(maskCtx, strokePlan[i]);
+        compositeRevealedArtwork();
+        stageCard.classList.remove('finished');
+        if (strokeIndex >= strokePlan.length) { completeDrawing(); return; }
+        animationState = 'paused';
+        const label = pct <= 20 ? '已回到起稿阶段' : pct < 48 ? '已定位到明暗铺陈阶段' : pct < 88 ? '已定位到细节塑造阶段' : '已定位到最后收笔阶段';
+        setProgress(pct, label); setStatus('你已移动到绘画过程的这个时刻，可以继续播放。');
+        moveBrushCursor(strokePlan[Math.max(0, strokeIndex - 1)]);
+        setPlaybackControls();
+      }
+      timeline.addEventListener('input', () => {
+        isSeekingTimeline = true;
+        clearTimeout(timelineTimer);
+        timelineTimer = setTimeout(() => { seekTimeline(timeline.value); isSeekingTimeline = false; }, 65);
+      });
+      timeline.addEventListener('change', () => {
+        clearTimeout(timelineTimer); isSeekingTimeline = false; seekTimeline(timeline.value);
+      });
+
+      function setStyle(style) {
+        currentStyle = style;
+        document.querySelectorAll('.style-card').forEach((button) => {
+          const active = button.dataset.style === style;
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+        if (sourceCanvas) renderArtwork();
+      }
+
+      uploadZone.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault(); fileInput.click();
+        }
+      });
+      fileInput.addEventListener('change', (event) => {
+        chooseFile(event.target.files && event.target.files[0]);
+        fileInput.value = '';
+      });
+      $('replaceBtn').addEventListener('click', () => fileInput.click());
+      ['dragenter', 'dragover'].forEach((name) => uploadZone.addEventListener(name, (event) => {
+        event.preventDefault(); uploadZone.classList.add('dragging');
+      }));
+      ['dragleave', 'drop'].forEach((name) => uploadZone.addEventListener(name, (event) => {
+        event.preventDefault(); uploadZone.classList.remove('dragging');
+      }));
+      uploadZone.addEventListener('drop', (event) => {
+        const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+        chooseFile(file);
+      });
+      document.querySelectorAll('.style-card').forEach((button) => button.addEventListener('click', () => setStyle(button.dataset.style)));
+      function scheduleParameterRender() {
+        clearTimeout(sliderTimer);
+        if (!isShowingOriginal && sourceCanvas) {
+          sliderTimer = setTimeout(() => renderArtwork(), 380);
+        }
+      }
+      strengthInput.addEventListener('input', () => {
+        $('strengthValue').textContent = `${strengthInput.value}%`;
+        scheduleParameterRender();
+      });
+      detailInput.addEventListener('input', () => {
+        $('detailValue').textContent = `${detailInput.value}%`;
+        scheduleParameterRender();
+      });
+
+      document.querySelectorAll('.speed-option').forEach((button) => {
+        button.addEventListener('click', () => {
+          playbackSpeed = Number(button.dataset.speed) || 1;
+          document.querySelectorAll('.speed-option').forEach((item) => {
+            const active = item === button;
+            item.classList.toggle('active', active);
+            item.setAttribute('aria-pressed', String(active));
+          });
+          $('speedValue').textContent = `${playbackSpeed.toFixed(1)}×`;
+          setStatus(`绘制速度已调整为 ${playbackSpeed.toFixed(1)} 倍。`);
+        });
+      });
+
+      fullscreenBtn.addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) await $('stageCard').requestFullscreen();
+          else await document.exitFullscreen();
+        } catch (error) {
+          setStatus('当前浏览器暂不支持全屏观赏。', true);
+        }
+      });
+      document.addEventListener('fullscreenchange', () => {
+        fullscreenBtn.textContent = document.fullscreenElement ? '⤢ 退出全屏' : '⛶ 沉浸观赏';
+        if (strokeIndex && strokePlan[strokeIndex - 1]) moveBrushCursor(strokePlan[strokeIndex - 1]);
+      });
+
+      playPauseBtn.addEventListener('click', () => {
+        if (animationState === 'running') {
+          animationState = 'paused';
+          if (animationFrame) cancelAnimationFrame(animationFrame);
+          animationFrame = 0;
+          setStatus('绘制已暂停，准备好时可以继续。');
+          setPlaybackControls();
+        } else if (animationState === 'paused') {
+          animationState = 'running';
+          lastTimestamp = 0;
+          setStatus('继续绘制中…', false, true);
+          setPlaybackControls();
+          animationFrame = requestAnimationFrame(drawingFrame);
+        }
+      });
+      replayBtn.addEventListener('click', () => {
+        if (!artworkCanvas.width) return;
+        startDrawingAnimation();
+      });
+
+      compareBtn.addEventListener('pointerdown', (event) => {
+        if (compareBtn.disabled) return;
+        event.preventDefault();
+        compareBtn.setPointerCapture?.(event.pointerId);
+        showOriginal(true);
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((name) => compareBtn.addEventListener(name, () => {
+        if (isShowingOriginal) showOriginal(false);
+      }));
+      compareBtn.addEventListener('contextmenu', (event) => event.preventDefault());
+      compareBtn.addEventListener('keydown', (event) => {
+        if (event.key === ' ' || event.key === 'Enter') showOriginal(true);
+      });
+      compareBtn.addEventListener('keyup', (event) => {
+        if (event.key === ' ' || event.key === 'Enter') showOriginal(false);
+      });
+
+      downloadBtn.addEventListener('click', () => {
+        if (animationState !== 'complete') return;
+        const exportCanvas = createFramedCanvas();
+        const link = document.createElement('a');
+        link.download = `${currentFileName}-${currentStyle}-art.png`;
+        link.href = exportCanvas.toDataURL('image/png');
+        link.click();
+        setStatus('装裱作品已准备好，正在保存高清 PNG。');
+      });
+
+      resetBtn.addEventListener('click', () => {
+        strengthInput.value = 78;
+        detailInput.value = 62;
+        $('strengthValue').textContent = '78%';
+        $('detailValue').textContent = '62%';
+        $('artTitle').value = '一段美好的瞬间';
+        $('artistName').value = '';
+        $('frameStyle').value = 'gallery';
+        setStyle('pencil');
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') { hideGallery(); closeCrop(); }
+      });
+      $('recordNote').textContent = (window.MediaRecorder && HTMLCanvasElement.prototype.captureStream)
+        ? '视频将从空白画纸开始自动录制，结束后下载浏览器支持的 MP4 / WebM 文件。'
+        : '当前浏览器可能不支持视频录制；PNG 作品导出和本地收藏仍可使用。';
+      setPlaybackControls();
+    })();
+  </script>
+</body>
+</html>
