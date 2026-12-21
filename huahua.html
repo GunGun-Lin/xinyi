@@ -151,6 +151,13 @@
     .phase-step.done, .phase-step.active { background:linear-gradient(90deg,#e5b4ac,#bd777e); }
     .reveal-caption { position:absolute; z-index:4; left:50%; bottom:18px; transform:translate(-50%,12px); padding:9px 14px; border-radius:30px; background:rgba(59,48,46,.76); color:white; font-size:11px; letter-spacing:.08em; opacity:0; pointer-events:none; transition:opacity .6s, transform .6s; white-space:nowrap; }
     .stage-card.finished .reveal-caption { opacity:1; transform:translate(-50%,0); }
+    .stage-card.cinema #resultCanvas { animation: cinemaPush 15.8s ease-in-out both; transform-origin: 50% 46%; }
+    .stage-card.paused.cinema #resultCanvas { animation-play-state: paused; }
+    .stage-card.finished.cinema #resultCanvas { animation: artworkReveal .95s ease-out both; }
+    @keyframes cinemaPush { 0% { transform:scale(1.015); } 45% { transform:scale(1.075); } 78% { transform:scale(1.12); } 100% { transform:scale(1.035); } }
+    .stage-card.cinema .canvas-wrap { background-color:#e9dfd6; box-shadow:inset 0 0 80px rgba(75,52,43,.12); }
+    .stage-card.finished .reveal-caption { letter-spacing:.16em; }
+
     .stage-card.finished #resultCanvas { animation: artworkReveal .85s cubic-bezier(.2,.75,.25,1) both; }
     @keyframes artworkReveal { from { opacity:.55; transform:scale(.975); filter:blur(3px); } to { opacity:1; transform:scale(1); filter:blur(0); } }
     .gallery-modal, .crop-modal { position:fixed; inset:0; z-index:30; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(47,39,38,.48); backdrop-filter:blur(8px); }
@@ -287,6 +294,7 @@
         <div class="tool-row">
           <button class="outline-btn" id="saveGalleryBtn" type="button" disabled>♡ 收藏这幅作品</button>
           <button class="outline-btn" id="recordBtn" type="button" disabled>● 导出绘画视频</button>
+          <button class="outline-btn" id="memoryCardBtn" type="button" disabled>✧ 制作纪念卡</button>
         </div>
         <div class="frame-note" id="recordNote">视频导出需要浏览器支持 MediaRecorder，优先导出 WebM。</div>
       </aside>
@@ -377,6 +385,7 @@
       const stageCard = $('stageCard');
       const saveGalleryBtn = $('saveGalleryBtn');
       const recordBtn = $('recordBtn');
+      const memoryCardBtn = $('memoryCardBtn');
       const cropBtn = $('cropBtn');
       const cropModal = $('cropModal');
       const cropCanvas = $('cropCanvas');
@@ -461,6 +470,7 @@
         compareBtn.disabled = !complete;
         downloadBtn.disabled = !complete;
         saveGalleryBtn.disabled = !complete;
+        memoryCardBtn.disabled = !complete;
         recordBtn.disabled = !sourceCanvas || !window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream || !!mediaRecorder;
         resetBtn.disabled = !sourceCanvas;
         cropBtn.disabled = !sourceCanvas;
@@ -770,7 +780,11 @@
             const i = py * width + px;
             const gx = gray[i + 1] - gray[i - 1];
             const gy = gray[i + width] - gray[i - width];
-            const angle = Math.atan2(gy, gx) + Math.PI / 2 + random(-.42, .42);
+            let angle = Math.atan2(gy, gx) + Math.PI / 2 + random(-.42, .42);
+            if (currentStyle === 'watercolor') angle += random(-.75,.75);
+            if (currentStyle === 'oil') angle += random(-.32,.32);
+            if (currentStyle === 'comic') angle = Math.round(angle / (Math.PI/4)) * (Math.PI/4);
+            if (currentStyle === 'ink') angle += random(-.08,.08);
             fills.push(createStroke(
               x + random(-step * .22, step * .22),
               y + random(-step * .22, step * .22),
@@ -789,19 +803,75 @@
           items.sort((a, b) => a.orderKey - b.orderKey);
         };
         organicOrder(outlines, cell * .65);
-        organicOrder(fills, cell * 1.2);
-        return { strokes: outlines.concat(fills), outlineCount: outlines.length };
+        // 主体优先：优先处理画面中央且边缘/纹理更丰富的区域，再逐渐向背景扩散。
+        const cx = width * .5, cy = height * .47;
+        fills.forEach((stroke) => {
+          const nx = (stroke.x - cx) / Math.max(1, width * .5);
+          const ny = (stroke.y - cy) / Math.max(1, height * .5);
+          const centerBias = Math.sqrt(nx * nx + ny * ny);
+          const px = Math.max(1, Math.min(width - 2, Math.round(stroke.x)));
+          const py = Math.max(1, Math.min(height - 2, Math.round(stroke.y)));
+          const edge = edges[py * width + px] || 0;
+          const textureBias = Math.min(1, edge / 150);
+          stroke.orderKey = centerBias * 1.45 - textureBias * .28 + random(-.10, .10);
+        });
+        fills.sort((a, b) => a.orderKey - b.orderKey);
+        // 起稿后轻轻擦去部分辅助线，再进入主体塑造，模拟真实画师修稿。
+        const erasers = [];
+        for (let i = 0; i < outlines.length; i += 7) {
+          const o = outlines[i];
+          erasers.push({ ...createStroke(o.x, o.y, o.x2 ? Math.atan2(o.y2-o.y1,o.x2-o.x1) : 0, o.width * random(2.2,3.8), Math.max(2,o.width*1.25), random(-2,2), 'erase') });
+        }
+        // 六种风格使用不同的笔触节奏、长度和弯曲程度。
+        const styleTuning = {
+          pencil: [.88, .12], charcoal: [1.35, .30], ink: [.62, .04],
+          watercolor: [1.75, .62], oil: [1.55, .48], comic: [1.08, .08]
+        }[currentStyle] || [1, .2];
+        fills.forEach(stroke => { stroke.width *= styleTuning[0]; stroke.cy += random(-cell,cell)*styleTuning[1]; });
+        return { strokes: outlines.concat(erasers, fills), outlineCount: outlines.length, eraseCount: erasers.length };
       }
 
       function paintStroke(ctx, stroke) {
+        ctx.save();
         ctx.beginPath();
         ctx.moveTo(stroke.x1, stroke.y1);
         ctx.quadraticCurveTo(stroke.cx, stroke.cy, stroke.x2, stroke.y2);
         ctx.lineWidth = stroke.width;
-        ctx.lineCap = 'round';
+        ctx.lineCap = currentStyle === 'ink' || currentStyle === 'comic' ? 'round' : 'square';
         ctx.lineJoin = 'round';
-        ctx.strokeStyle = '#fff';
+        if (stroke.phase === 'erase') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.strokeStyle = 'rgba(0,0,0,.8)';
+          ctx.lineWidth *= 1.25;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          // 各画风以不同的笔触透明度/边缘柔化表现材料差异。
+          ctx.strokeStyle = '#fff';
+          if (currentStyle === 'watercolor') { ctx.globalAlpha = .72; ctx.shadowColor = '#fff'; ctx.shadowBlur = stroke.width * .22; }
+          else if (currentStyle === 'charcoal') { ctx.globalAlpha = .92; ctx.shadowColor = '#fff'; ctx.shadowBlur = stroke.width * .08; }
+          else if (currentStyle === 'oil') { ctx.globalAlpha = .98; ctx.lineWidth *= 1.18; }
+          else if (currentStyle === 'ink') { ctx.globalAlpha = 1; ctx.lineWidth *= .78; }
+          else if (currentStyle === 'comic') { ctx.globalAlpha = 1; ctx.lineWidth *= 1.08; }
+          else { ctx.globalAlpha = .88; }
+        }
         ctx.stroke();
+        // 材料纹理：在同一条路径上叠加各自独有的颗粒/排线/色块笔触。
+        if (stroke.phase !== 'erase') {
+          if (currentStyle === 'pencil') {
+            ctx.globalAlpha = .22; ctx.lineWidth = Math.max(.55, stroke.width * .16);
+            ctx.beginPath(); ctx.moveTo(stroke.x1 + 1.5, stroke.y1 - 1.5); ctx.quadraticCurveTo(stroke.cx + 1.5, stroke.cy - 1.5, stroke.x2 + 1.5, stroke.y2 - 1.5); ctx.stroke();
+          } else if (currentStyle === 'charcoal') {
+            ctx.globalAlpha = .22; ctx.fillStyle = '#fff';
+            for (let n=0;n<3;n++) { ctx.beginPath(); ctx.arc(stroke.x + random(-stroke.width,stroke.width), stroke.y + random(-stroke.width,stroke.width), Math.max(.6,stroke.width*.12), 0, Math.PI*2); ctx.fill(); }
+          } else if (currentStyle === 'watercolor') {
+            ctx.globalAlpha = .10; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(stroke.x,stroke.y,stroke.width*.72,stroke.width*.38,Math.random(),0,Math.PI*2); ctx.fill();
+          } else if (currentStyle === 'oil') {
+            ctx.globalAlpha = .26; ctx.lineWidth = Math.max(1,stroke.width*.13); ctx.beginPath(); ctx.moveTo(stroke.x1,stroke.y1-1.8); ctx.quadraticCurveTo(stroke.cx,stroke.cy-1.8,stroke.x2,stroke.y2-1.8); ctx.stroke();
+          } else if (currentStyle === 'comic') {
+            ctx.globalAlpha = .18; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(stroke.x,stroke.y,Math.max(.7,stroke.width*.10),0,Math.PI*2); ctx.fill();
+          }
+        }
+        ctx.restore();
       }
 
       function compositeRevealedArtwork() {
@@ -831,10 +901,16 @@
           setStatus('先观察形状与边缘，让第一道线条落在纸上。', false, true);
           return;
         }
-        const fillTotal = Math.max(1, total - outlineCount);
-        const fillProgress = Math.max(0, (strokeIndex - outlineCount) / fillTotal);
+        const eraseCount = strokePlan.eraseCount || 0;
+        if (strokeIndex <= outlineCount + eraseCount) {
+          setProgress(20 + ((strokeIndex-outlineCount)/Math.max(1,eraseCount))*5, '02 · 正在擦去辅助线…');
+          setStatus('画师正在轻轻修整草稿，让主体轮廓更干净。', false, true);
+          return;
+        }
+        const fillTotal = Math.max(1, total - outlineCount - eraseCount);
+        const fillProgress = Math.max(0, (strokeIndex - outlineCount - eraseCount) / fillTotal);
         if (fillProgress < .38) {
-          setProgress(20 + (fillProgress / .38) * 28, '02 · 正在铺开明暗…');
+          setProgress(25 + (fillProgress / .38) * 23, '02 · 正在铺开明暗…');
           setStatus('轮廓逐渐清晰，画笔开始建立画面的明暗关系。', false, true);
         } else if (fillProgress < .88) {
           setProgress(48 + ((fillProgress - .38) / .50) * 40, '03 · 正在丰富细节…');
@@ -853,9 +929,11 @@
         animationFrame = 0;
         brushCursor.style.display = 'none';
         stageCard.classList.add('finished');
+        stageCard.classList.remove('cinema','paused');
         setProgress(100, '绘制完成 · 你的作品诞生啦');
         setStatus('完成啦！画师已经收笔，这幅作品现在属于你。');
         setPlaybackControls();
+        memoryCardBtn.disabled = false;
         if (mediaRecorder && mediaRecorder.state !== 'inactive') {
           window.setTimeout(() => stopRecording(true), 1100);
         }
@@ -927,7 +1005,9 @@
         drawingSnapshot = null;
         animationState = 'running';
         stageCard.classList.remove('finished');
-        setProgress(0, '准备落笔…');
+        stageCard.classList.remove('paused');
+        stageCard.classList.add('cinema');
+        setProgress(0, '画师正在观察构图…');
         setStatus('画纸已经准备好，马上开始绘制。', false, true);
         brushCursor.style.display = 'block';
         setPlaybackControls();
@@ -946,7 +1026,7 @@
         stopAnimation();
         const token = ++lastRenderToken;
         animationState = 'preparing';
-        stageCard.classList.remove('finished');
+        stageCard.classList.remove('finished','cinema');
         brushCursor.style.display = 'none';
         setPlaybackControls();
         setStatus('正在准备画纸和笔触…', false, true);
@@ -1050,8 +1130,42 @@
         ctx.fillText(credit, c.width / 2, artY + artworkCanvas.height + Math.max(79, bottom * .68));
         ctx.fillStyle = '#b9a79c'; ctx.font = `${Math.max(9, Math.min(12, c.width * .009))}px Georgia, serif`;
         ctx.fillText('♡', c.width / 2, c.height - Math.max(20, bottom * .10));
+        // 右下角手写感签名，让导出的成品更像一幅正式完成的作品。
+        const signature = artist || 'Little Atelier';
+        ctx.save(); ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(111,82,75,.78)';
+        ctx.font = `italic ${Math.max(16, Math.min(28, c.width * .022))}px cursive`;
+        ctx.fillText(signature, c.width - pad * .72, artY + artworkCanvas.height - Math.max(14, artworkCanvas.height * .025));
+        ctx.restore();
         return c;
       }
+
+
+      function exportMemoryCard() {
+        if (animationState !== 'complete') return;
+        const framed = createFramedCanvas();
+        const card = document.createElement('canvas');
+        const w = 1200, h = 1500; card.width = w; card.height = h;
+        const ctx = card.getContext('2d');
+        const grad = ctx.createLinearGradient(0,0,w,h); grad.addColorStop(0,'#fffaf5'); grad.addColorStop(1,'#f0e3dc');
+        ctx.fillStyle = grad; ctx.fillRect(0,0,w,h);
+        ctx.fillStyle = '#8e6865'; ctx.textAlign = 'center'; ctx.font = '700 28px Georgia,serif';
+        ctx.fillText('A LITTLE TOUCH OF ART',w/2,92);
+        ctx.fillStyle = '#493d39'; ctx.font = '600 48px Georgia,"Songti SC",serif';
+        ctx.fillText(($('artTitle').value || '一段美好的瞬间').trim().slice(0,32),w/2,160);
+        const margin=100, maxW=w-margin*2, maxH=1040;
+        const scale=Math.min(maxW/framed.width,maxH/framed.height);
+        const dw=framed.width*scale, dh=framed.height*scale;
+        ctx.shadowColor='rgba(70,48,42,.18)'; ctx.shadowBlur=28; ctx.shadowOffsetY=14;
+        ctx.drawImage(framed,(w-dw)/2,210+(maxH-dh)/2,dw,dh);
+        ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+        ctx.fillStyle='#947f78'; ctx.font='24px sans-serif';
+        const date=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
+        ctx.fillText(`${$('artistName').value.trim() || '一位热爱生活的创作者'}  ·  ${date}`,w/2,h-92);
+        ctx.fillStyle='#b08e87'; ctx.font='20px Georgia,serif'; ctx.fillText('Every picture tells a story.',w/2,h-48);
+        const a=document.createElement('a'); a.download=`${currentFileName}-memory-card.png`; a.href=card.toDataURL('image/png'); a.click();
+        setStatus('专属作品纪念卡已生成，正在保存 PNG。');
+      }
+      memoryCardBtn.addEventListener('click', exportMemoryCard);
 
       function openGalleryDB() {
         if (!('indexedDB' in window)) return Promise.reject(new Error('当前浏览器不支持本地作品收藏'));
@@ -1371,6 +1485,7 @@
         for (let i = 0; i < strokeIndex; i++) paintStroke(maskCtx, strokePlan[i]);
         compositeRevealedArtwork();
         stageCard.classList.remove('finished');
+        stageCard.classList.add('paused');
         if (strokeIndex >= strokePlan.length) { completeDrawing(); return; }
         animationState = 'paused';
         const label = pct <= 20 ? '已回到起稿阶段' : pct < 48 ? '已定位到明暗铺陈阶段' : pct < 88 ? '已定位到细节塑造阶段' : '已定位到最后收笔阶段';
@@ -1462,12 +1577,14 @@
       playPauseBtn.addEventListener('click', () => {
         if (animationState === 'running') {
           animationState = 'paused';
+          stageCard.classList.add('paused');
           if (animationFrame) cancelAnimationFrame(animationFrame);
           animationFrame = 0;
           setStatus('绘制已暂停，准备好时可以继续。');
           setPlaybackControls();
         } else if (animationState === 'paused') {
           animationState = 'running';
+          stageCard.classList.remove('paused');
           lastTimestamp = 0;
           setStatus('继续绘制中…', false, true);
           setPlaybackControls();
