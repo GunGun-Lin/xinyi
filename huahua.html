@@ -66,6 +66,17 @@
     .style-emoji { display: block; font-size: 23px; margin-bottom: 5px; }
     .style-name { display: block; font-size: 11px; font-weight: 750; white-space: nowrap; }
     .style-desc { display: block; font-size: 9px; color: #a59893; margin-top: 4px; white-space: nowrap; }
+    .random-style-btn { width:100%; display:flex; align-items:center; gap:10px; margin-top:10px; padding:11px 13px; border:1px dashed #d8a0a0; border-radius:13px; color:#895d62; background:linear-gradient(110deg,#fff4ed,#fff0f5 58%,#f5f0ff); cursor:pointer; text-align:left; transition:transform .18s, box-shadow .18s; }
+    .random-style-btn:hover { transform:translateY(-2px); box-shadow:0 7px 18px rgba(189,116,126,.13); }
+    .random-style-btn:disabled { opacity:.6; cursor:wait; }
+    .random-style-icon { font-size:24px; animation:diceWiggle 2.8s ease-in-out infinite; }
+    .random-style-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:3px; }
+    .random-style-copy strong { font-size:12px; }
+    .random-style-copy small { font-size:10px; color:#a58c8d; }
+    .random-style-arrow { font-size:10px; font-weight:800; white-space:nowrap; }
+    .style-card.rolling { animation:stylePop .22s ease; border-color:#d28a91; background:#fff0ed; transform:scale(1.035); }
+    @keyframes diceWiggle { 0%,84%,100%{transform:rotate(0)} 88%{transform:rotate(-16deg)} 92%{transform:rotate(14deg)} 96%{transform:rotate(-8deg)} }
+    @keyframes stylePop { 50%{transform:scale(1.07); box-shadow:0 0 0 3px rgba(210,138,145,.12)} }
     .control { margin-top: 19px; }
     .control-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #716563; font-size: 12px; font-weight: 650; margin-bottom: 9px; }
     .control-value { color: var(--rose-deep); font-variant-numeric: tabular-nums; }
@@ -252,8 +263,20 @@
           <button class="style-card" type="button" data-style="watercolor" aria-pressed="false"><span class="style-emoji">💧</span><span class="style-name">水彩绘本</span><span class="style-desc">柔和晕染</span></button>
           <button class="style-card" type="button" data-style="oil" aria-pressed="false"><span class="style-emoji">🖌️</span><span class="style-name">油画笔触</span><span class="style-desc">浓郁色彩</span></button>
           <button class="style-card" type="button" data-style="comic" aria-pressed="false"><span class="style-emoji">🌈</span><span class="style-name">漫画上色</span><span class="style-desc">明快色块</span></button>
+          <button class="style-card" type="button" data-style="abstract" aria-pressed="false"><span class="style-emoji">🌀</span><span class="style-name">抽象涂鸦</span><span class="style-desc">撞色扭曲</span></button>
+          <button class="style-card" type="button" data-style="funny" aria-pressed="false"><span class="style-emoji">🤪</span><span class="style-name">搞怪漫画</span><span class="style-desc">夸张变形</span></button>
         </div>
+        <button class="random-style-btn" id="randomStyleBtn" type="button">
+          <span class="random-style-icon">🎲</span>
+          <span class="random-style-copy"><strong>随机整蛊画风</strong><small>让画风转盘替你做决定</small></span>
+          <span class="random-style-arrow">抽一个 ↗</span>
+        </button>
 
+        <div class="control" id="mischiefControl">
+          <div class="control-head"><label for="mischief">恶搞程度 <span style="font-weight:400;color:#a59893">（仅搞怪 / 抽象画风生效）</span></label><span class="control-value" id="mischiefValue">55%</span></div>
+          <input id="mischief" type="range" min="0" max="100" value="55" />
+          <div class="range-ends"><span>😇 一本正经</span><span>🤡 放飞自我</span></div>
+        </div>
         <div class="control">
           <div class="control-head"><label for="strength">画作强度</label><span class="control-value" id="strengthValue">78%</span></div>
           <input id="strength" type="range" min="10" max="100" value="78" />
@@ -377,6 +400,7 @@
       const phaseLabel = $('phaseLabel');
       const strengthInput = $('strength');
       const detailInput = $('detail');
+      const mischiefInput = $('mischief');
       const maskCanvas = document.createElement('canvas');
       const maskCtx = maskCanvas.getContext('2d');
       const brushCursor = $('brushCursor');
@@ -733,6 +757,61 @@
         return out;
       }
 
+      // 抽象涂鸦：空间波纹位移 + 强烈撞色 + 分层色阶，保留原照片的基本构图。
+      function renderAbstract(sourceData, gray, width, height, strength, detail) {
+        const out = artworkCtx.createImageData(width, height);
+        const dst = out.data, src = sourceData.data;
+        const amplitude = 2 + detail * .105;
+        const cell = Math.max(3, Math.round(13 - detail * .075));
+        for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+          const waveX = Math.sin(y * .045 + Math.sin(x * .018)) * amplitude;
+          const waveY = Math.cos(x * .038 + Math.sin(y * .022)) * amplitude;
+          const sx = Math.max(0, Math.min(width - 1, Math.round((x + waveX) / cell) * cell));
+          const sy = Math.max(0, Math.min(height - 1, Math.round((y + waveY) / cell) * cell));
+          const si = (sy * width + sx) * 4, di = (y * width + x) * 4;
+          const r = src[si], g = src[si + 1], b = src[si + 2];
+          const avg = (r + g + b) / 3;
+          const contrast = 1.22;
+          const rr = clamp((r - avg) * contrast + avg + 28 + Math.sin((x+y)*.025)*18);
+          const gg = clamp((g - avg) * contrast + avg - 8 + Math.cos(y*.035)*22);
+          const bb = clamp((b - avg) * contrast + avg + 34 + Math.sin(x*.03)*20);
+          const levels = 5 + Math.round(detail * .05), step = 255 / levels;
+          dst[di] = clamp(mix(src[(y*width+x)*4], Math.round(rr/step)*step, strength));
+          dst[di+1] = clamp(mix(src[(y*width+x)*4+1], Math.round(gg/step)*step, strength));
+          dst[di+2] = clamp(mix(src[(y*width+x)*4+2], Math.round(bb/step)*step, strength));
+          dst[di+3] = 255;
+        }
+        return out;
+      }
+
+      // 搞怪漫画：轻度鱼眼夸张 + 高饱和色阶 + 粗黑边缘；不是人脸识别，整张照片都会参与变形。
+      function renderFunny(sourceData, gray, width, height, strength, detail) {
+        const edges = sobelEdges(gray, width, height);
+        const out = artworkCtx.createImageData(width, height);
+        const dst = out.data, src = sourceData.data;
+        const cx = (width - 1) / 2, cy = (height - 1) / 2;
+        const maxR = Math.sqrt(cx*cx + cy*cy) || 1;
+        const warp = .12 + detail * .0014;
+        const levels = Math.max(3, Math.round(4 + detail * .055)), step = 255 / (levels - 1);
+        for (let y=0; y<height; y++) for (let x=0; x<width; x++) {
+          const nx=(x-cx)/maxR, ny=(y-cy)/maxR, r2=nx*nx+ny*ny;
+          const factor=1 + warp*r2;
+          const sx=Math.max(0,Math.min(width-1,Math.round(cx+(x-cx)*factor)));
+          const sy=Math.max(0,Math.min(height-1,Math.round(cy+(y-cy)*factor)));
+          const si=(sy*width+sx)*4, di=(y*width+x)*4, ep=sy*width+sx;
+          const edge=clamp((edges[ep]-(26+(100-detail)*.25))*2.6);
+          const sat=1.48, avg=(src[si]+src[si+1]+src[si+2])/3;
+          const shade=edge>72?.38:1;
+          const rr=Math.round(clamp(avg+(src[si]-avg)*sat)*shade/step)*step;
+          const gg=Math.round(clamp(avg+(src[si+1]-avg)*sat)*shade/step)*step;
+          const bb=Math.round(clamp(avg+(src[si+2]-avg)*sat)*shade/step)*step;
+          const oi=(y*width+x)*4;
+          dst[oi]=clamp(mix(src[oi],rr,strength)); dst[oi+1]=clamp(mix(src[oi+1],gg,strength));
+          dst[oi+2]=clamp(mix(src[oi+2],bb,strength)); dst[oi+3]=255;
+        }
+        return out;
+      }
+
       function createStroke(x, y, angle, length, thickness, bend, phase = 'fill') {
         const dx = Math.cos(angle), dy = Math.sin(angle);
         const nx = -dy, ny = dx;
@@ -784,6 +863,8 @@
             if (currentStyle === 'watercolor') angle += random(-.75,.75);
             if (currentStyle === 'oil') angle += random(-.32,.32);
             if (currentStyle === 'comic') angle = Math.round(angle / (Math.PI/4)) * (Math.PI/4);
+            if (currentStyle === 'abstract') angle += random(-1.25,1.25);
+            if (currentStyle === 'funny') angle = Math.atan2(y-height*.5,x-width*.5) + random(-.55,.55);
             if (currentStyle === 'ink') angle += random(-.08,.08);
             fills.push(createStroke(
               x + random(-step * .22, step * .22),
@@ -825,9 +906,11 @@
         // 六种风格使用不同的笔触节奏、长度和弯曲程度。
         const styleTuning = {
           pencil: [.88, .12], charcoal: [1.35, .30], ink: [.62, .04],
-          watercolor: [1.75, .62], oil: [1.55, .48], comic: [1.08, .08]
+          watercolor: [1.75, .62], oil: [1.55, .48], comic: [1.08, .08],
+          abstract: [2.05, .95], funny: [1.42, .72]
         }[currentStyle] || [1, .2];
-        fills.forEach(stroke => { stroke.width *= styleTuning[0]; stroke.cy += random(-cell,cell)*styleTuning[1]; });
+        const mischief = ['abstract','funny'].includes(currentStyle) ? Number(mischiefInput.value) / 100 : 0;
+        fills.forEach(stroke => { stroke.width *= styleTuning[0] * (1 + mischief * .65); stroke.cy += random(-cell,cell)*styleTuning[1] * (1 + mischief); });
         return { strokes: outlines.concat(erasers, fills), outlineCount: outlines.length, eraseCount: erasers.length };
       }
 
@@ -837,7 +920,7 @@
         ctx.moveTo(stroke.x1, stroke.y1);
         ctx.quadraticCurveTo(stroke.cx, stroke.cy, stroke.x2, stroke.y2);
         ctx.lineWidth = stroke.width;
-        ctx.lineCap = currentStyle === 'ink' || currentStyle === 'comic' ? 'round' : 'square';
+        ctx.lineCap = ['ink','comic','abstract','funny'].includes(currentStyle) ? 'round' : 'square';
         ctx.lineJoin = 'round';
         if (stroke.phase === 'erase') {
           ctx.globalCompositeOperation = 'destination-out';
@@ -852,6 +935,8 @@
           else if (currentStyle === 'oil') { ctx.globalAlpha = .98; ctx.lineWidth *= 1.18; }
           else if (currentStyle === 'ink') { ctx.globalAlpha = 1; ctx.lineWidth *= .78; }
           else if (currentStyle === 'comic') { ctx.globalAlpha = 1; ctx.lineWidth *= 1.08; }
+          else if (currentStyle === 'abstract') { ctx.globalAlpha = .86; ctx.shadowColor = '#f0a6d2'; ctx.shadowBlur = stroke.width * .18; ctx.lineWidth *= 1.35; }
+          else if (currentStyle === 'funny') { ctx.globalAlpha = 1; ctx.lineWidth *= 1.45; }
           else { ctx.globalAlpha = .88; }
         }
         ctx.stroke();
@@ -869,6 +954,10 @@
             ctx.globalAlpha = .26; ctx.lineWidth = Math.max(1,stroke.width*.13); ctx.beginPath(); ctx.moveTo(stroke.x1,stroke.y1-1.8); ctx.quadraticCurveTo(stroke.cx,stroke.cy-1.8,stroke.x2,stroke.y2-1.8); ctx.stroke();
           } else if (currentStyle === 'comic') {
             ctx.globalAlpha = .18; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(stroke.x,stroke.y,Math.max(.7,stroke.width*.10),0,Math.PI*2); ctx.fill();
+          } else if (currentStyle === 'abstract') {
+            ctx.globalAlpha = .24; ctx.strokeStyle = '#f7b7df'; ctx.lineWidth = Math.max(1,stroke.width*.22); ctx.beginPath(); ctx.moveTo(stroke.x1,stroke.y1+2); ctx.quadraticCurveTo(stroke.cx+3,stroke.cy-2,stroke.x2,stroke.y2+2); ctx.stroke();
+          } else if (currentStyle === 'funny') {
+            ctx.globalAlpha = .28; ctx.fillStyle = '#fff36b'; ctx.beginPath(); ctx.arc(stroke.x,stroke.y,Math.max(1,stroke.width*.13),0,Math.PI*2); ctx.fill();
           }
         }
         ctx.restore();
@@ -1019,6 +1108,27 @@
         }, 220);
       }
 
+      function applyMischiefColor(imageData, amount) {
+        if (amount <= 0) return;
+        const data = imageData.data;
+        const posterize = 1 + amount * 5;
+        const saturation = 1 + amount * 1.25;
+        const shift = amount * (currentStyle === 'abstract' ? 22 : 12);
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const gray = .299 * r + .587 * g + .114 * b;
+          let nr = gray + (r - gray) * saturation;
+          let ng = gray + (g - gray) * saturation;
+          let nb = gray + (b - gray) * saturation;
+          if (currentStyle === 'abstract') { nr += shift * Math.sin((i / 4) * .017); nb += shift * Math.cos((i / 4) * .013); }
+          else { nr += shift * .35; ng -= shift * .18; nb += shift * .55; }
+          const step = 1 + posterize;
+          data[i] = clamp(Math.round(nr / 255 * step) / step * 255);
+          data[i + 1] = clamp(Math.round(ng / 255 * step) / step * 255);
+          data[i + 2] = clamp(Math.round(nb / 255 * step) / step * 255);
+        }
+      }
+
       function renderArtwork() {
         if (!sourceCanvas || !sourceImage) return;
         clearTimeout(renderTimer);
@@ -1052,8 +1162,11 @@
               else if (currentStyle === 'ink') result = renderInk(sourceData, gray, width, height, strength, detail);
               else if (currentStyle === 'watercolor') result = renderWatercolor(sourceData, gray, width, height, strength, detail);
               else if (currentStyle === 'oil') result = renderOil(sourceData, gray, width, height, strength, detail);
+              else if (currentStyle === 'abstract') result = renderAbstract(sourceData, gray, width, height, strength, detail);
+              else if (currentStyle === 'funny') result = renderFunny(sourceData, gray, width, height, strength, detail);
               else result = renderComic(sourceData, gray, width, height, strength, detail);
               if (token !== lastRenderToken) return;
+              if (currentStyle === 'abstract' || currentStyle === 'funny') applyMischiefColor(result, Number(mischiefInput.value) / 100);
               artworkCtx.putImageData(result, 0, 0);
               setStatus('正在规划自然的画笔路径…', false, true);
               setTimeout(() => {
@@ -1509,8 +1622,51 @@
           button.classList.toggle('active', active);
           button.setAttribute('aria-pressed', String(active));
         });
+        $('mischiefControl').style.opacity = ['abstract','funny'].includes(style) ? '1' : '.58';
         if (sourceCanvas) renderArtwork();
       }
+
+      // 随机整蛊画风：先快速轮播画风卡片，再揭晓最终抽中的风格。
+      const randomStyleBtn = $('randomStyleBtn');
+      const styleNames = {
+        pencil: '铅笔素描', charcoal: '炭笔速写', ink: '黑白线稿',
+        watercolor: '水彩绘本', oil: '油画笔触', comic: '漫画上色',
+        abstract: '抽象涂鸦', funny: '搞怪漫画'
+      };
+      let styleRollTimer = 0;
+      randomStyleBtn.addEventListener('click', () => {
+        if (randomStyleBtn.disabled) return;
+        const cards = Array.from(document.querySelectorAll('.style-card'));
+        if (!cards.length) return;
+        randomStyleBtn.disabled = true;
+        cards.forEach(card => card.classList.remove('rolling'));
+        setStatus('🎲 画风转盘启动中……会抽到什么呢？');
+        const finalStyle = cards[Math.floor(Math.random() * cards.length)].dataset.style;
+        let tick = 0;
+        const totalTicks = 13 + Math.floor(Math.random() * 5);
+        const roll = () => {
+          cards.forEach(card => card.classList.remove('rolling'));
+          const index = tick < totalTicks - 1
+            ? (tick + Math.floor(Math.random() * cards.length)) % cards.length
+            : cards.findIndex(card => card.dataset.style === finalStyle);
+          const currentCard = cards[index];
+          currentCard.classList.add('rolling');
+          currentCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          tick++;
+          if (tick >= totalTicks) {
+            clearTimeout(styleRollTimer);
+            setStyle(finalStyle);
+            cards.forEach(card => card.classList.remove('rolling'));
+            const playful = finalStyle === 'funny' || finalStyle === 'abstract';
+            setStatus(`🎉 抽中「${styleNames[finalStyle]}」！${playful ? '这次画风可能有点不正经，准备好了吗？' : '命运安排的艺术风格已经就位！'}`);
+            randomStyleBtn.disabled = false;
+            return;
+          }
+          const delay = 55 + Math.min(150, tick * 10);
+          styleRollTimer = setTimeout(roll, delay);
+        };
+        roll();
+      });
 
       uploadZone.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -1545,6 +1701,12 @@
       });
       detailInput.addEventListener('input', () => {
         $('detailValue').textContent = `${detailInput.value}%`;
+        scheduleParameterRender();
+      });
+      mischiefInput.addEventListener('input', () => {
+        $('mischiefValue').textContent = `${mischiefInput.value}%`;
+        const active = ['abstract','funny'].includes(currentStyle);
+        $('mischiefControl').style.opacity = active ? '1' : '.58';
         scheduleParameterRender();
       });
 
@@ -1626,6 +1788,9 @@
       resetBtn.addEventListener('click', () => {
         strengthInput.value = 78;
         detailInput.value = 62;
+        mischiefInput.value = 55;
+        $('mischiefValue').textContent = '55%';
+        $('mischiefControl').style.opacity = '.58';
         $('strengthValue').textContent = '78%';
         $('detailValue').textContent = '62%';
         $('artTitle').value = '一段美好的瞬间';
